@@ -146,1181 +146,362 @@ table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.4rem 0}th,td{
 <a class="tab" data-h="#/me" href="#/me"><span>📊</span>기록</a>
 </div></nav>
 <script>
-/* ===== 학습 내용 (공통국어2 3-2 한글 맞춤법과 오늘날의 국어생활) ===== */
-/* 표기법: ==핵심어== 는 '가리기 모드'에서 가려지는 암기 핵심어 */
-const UNITS = [
-  {id:'u1', name:'맞춤법의 기본 원리', sub:'총칙 · 된소리 · 구개음화 · 국어 규범', icon:'📘', color:'#2563eb'},
-  {id:'u2', name:'두음 법칙과 사이시옷', sub:'제10~12항 · 제30항', icon:'🔤', color:'#7c3aed'},
-  {id:'u3', name:'어법에 맞게 적기', sub:'어간·어미 · 접미사 · 구별해 적기', icon:'🧱', color:'#059669'},
-  {id:'u4', name:'띄어쓰기', sub:'제41~50항', icon:'✂️', color:'#d97706'},
-  {id:'u5', name:'오늘날의 국어생활', sub:'생활 속 표기 · 언어 예절', icon:'📱', color:'#e11d48'}
-];
+/* ===== Supabase 로그인 (서버 계정 + 서버 저장) ===== */
+const AUTH_CONFIG = {
+  title: '맞춤법·국어생활',
+  subtitle: '토평고 1학년 2학기 기말고사 · 공통국어2',
+  url: 'https://pkfrfdyetzjoovqanzfw.supabase.co',
+  key: 'sb_publishable_5YAGjksnh3A5Zn2pkfUVxA_Y5d4giwr',
+  domain: 'topyeong.example',
+  minPassword: 6
+};
+const AUTH = (function(){
+  const C = AUTH_CONFIG, SESS_KEY = 'topyeong-sb-session-v1', BASE = 'topyeong-kor-1-2-final-v1';
+  const mem = {};
+  const mk = st => ({ get(k){ try{ return st.getItem(k); }catch(e){ return k in mem ? mem[k] : null; } }, set(k,v){ try{ st.setItem(k,v); }catch(e){ mem[k]=v; } }, del(k){ try{ st.removeItem(k); }catch(e){ delete mem[k]; } } });
+  const fakeSt = () => { const o = {}; return { getItem:k=>(k in o?o[k]:null), setItem:(k,v)=>{o[k]=String(v);}, removeItem:k=>{delete o[k];} }; };
+  let LSt, SSt; try{ LSt = window.localStorage; LSt.getItem('x'); }catch(e){ LSt = fakeSt(); } try{ SSt = window.sessionStorage; SSt.getItem('x'); }catch(e){ SSt = fakeSt(); }
+  const ls = mk(LSt), ss = mk(SSt);
+  let sess = null, remember = true, uid = null, syncTimer = null, pushing = false;
 
-const LESSONS = [
-/* ───────── 1. 맞춤법의 기본 원리 ───────── */
-{id:'l1', unit:'u1', title:'한글 맞춤법의 원리 (총칙)', icon:'📘', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:5,
- one:'한글 맞춤법은 ==표준어==를 ==소리대로 적되, 어법에 맞도록== 함을 원칙으로 하고(제1항), 문장의 각 단어는 ==띄어 씀==을 원칙으로 한다(제2항).',
- steps:[
-  {t:'① 총칙 제1항·제2항', h:`
-   <p><b>제1항</b> 한글 맞춤법은 표준어를 소리대로 적되, 어법에 맞도록 함을 원칙으로 한다.</p>
-   <p><b>제2항</b> 문장의 각 단어는 띄어 씀을 원칙으로 한다.</p>
-   <p class="note">맞춤법이 필요한 까닭: 표기가 제각각이면 ==의사소통에 혼란==이 생기기 때문이에요.</p>`},
-  {t:'② 표음주의 vs 표의주의', h:`
-   <table><tr><th></th><th>소리대로 적기</th><th>어법에 맞도록 적기</th></tr>
-   <tr><td>이름</td><td>==표음주의==</td><td>==표의주의==</td></tr>
-   <tr><td>방법</td><td>표준어의 ==소리 나는 대로== 적음</td><td>형태소의 ==본 모양을 밝혀== 적음</td></tr>
-   <tr><td>장점</td><td>쓰기 쉽다</td><td>뜻을 파악하기 쉽다</td></tr>
-   <tr><td>단점</td><td>뜻을 파악하기 어려울 수 있다</td><td>소리와 표기가 달라질 수 있다</td></tr>
-   <tr><td>예</td><td>구름, 꼭, 솜사탕, 색깔</td><td>같다[갇따]·같은[가튼]·같이[가치] → 모두 ‘같-’으로 통일<br>꽃이[꼬치]·꽃만[꼰만] → ‘꽃’으로 통일</td></tr></table>
-   <p>제1항의 ‘소리대로 적되’ = ==표음주의==, ‘어법에 맞도록’ = ==표의주의==. 둘을 ==모두 반영==한 것이 한글 맞춤법이에요.</p>`},
-  {t:'③ 원칙이 적용된 사례', h:`
-   <ul><li><b>얽히고설키다</b>: ‘얽히다’는 ‘얽-’(어간)+‘-히-’(접사)라서 본 모양을 ==밝혀 적고==, ‘설키다’는 밝혀 적을 본 모양이 따로 없어서 ==소리대로== 적는다.</li>
-   <li><b>같이·같은</b>: [가치]·[가튼]으로 소리 나지만 ‘같다’와의 관련이 드러나도록 ‘같-’을 밝혀 적는다 → 표의주의.</li>
-   <li><b>띄어쓰기</b>: ‘나물좀다오’보다 ‘나∨물∨좀∨다오’처럼 띄어 써야 ==의미를 이해하기 쉽다==.</li></ul>
-   <p class="note">조사는 ==단어==이지만 홀로 쓰일 수 없으므로(자립성이 없으므로) 앞말에 ==붙여 쓴다==. (제41항)</p>`}
- ],
- tip:'제1항은 <b>“소리대로 + 어법에 맞도록”</b> 두 날개! 소리대로 = 표음주의(쉬운 쓰기), 어법 = 표의주의(쉬운 이해).',
- traps:['한글 맞춤법은 “소리대로 적는 것만”을 원칙으로 하지 않아요. ==어법에 맞도록==도 함께 요구해요.','‘어법에 맞도록’은 소리 나는 대로 적는 것이 아니라 ==형태소의 본 모양을 밝혀 적는 것==이에요.','조사는 단어가 아니라서 붙여 쓰는 것이 아니에요. 단어이지만 ==자립성이 없어서== 붙여 써요.']},
+  const normName = n => String(n||'').normalize('NFC').replace(/\s+/g,'').toLowerCase();
+  const hex = s => Array.from(new TextEncoder().encode(s)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const toEmail = name => 'n' + hex(normName(name)) + '@' + C.domain;
+  const NAME_RE = /^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ_.-]{1,10}$/;
+  const dispName = () => { const u = sess && sess.user; return (u && u.user_metadata && u.user_metadata.name) || '학생'; };
+  function saveSess(){ const j = JSON.stringify(sess); if(remember){ ls.set(SESS_KEY, j); ss.del(SESS_KEY); } else { ss.set(SESS_KEY, j); ls.del(SESS_KEY); } }
+  function clearSess(){ ls.del(SESS_KEY); ss.del(SESS_KEY); sess = null; }
+  function loadSess(){ let j = ss.get(SESS_KEY); if(j){ remember = false; } else { j = ls.get(SESS_KEY); remember = true; } try{ sess = j ? JSON.parse(j) : null; }catch(e){ sess = null; } return !!sess; }
+  function errMsg(code, body){
+    const m = String((body && (body.msg || body.error_description || body.message)) || '');
+    if(/invalid login|invalid_credentials/i.test(m + (body&&body.error_code||''))) return '이름 또는 비밀번호가 맞지 않아요.';
+    if(/already registered|already been registered|user_already_exists/i.test(m + (body&&body.error_code||''))) return '이미 있는 이름이에요. 동명이인이면 이름 뒤에 숫자를 붙여 주세요. (예: 김민수2)';
+    if(/too_many_attempts/i.test(m)) return '입장 코드를 너무 많이 틀렸어요. 선생님께 문의해 주세요.';
+    if(/rate limit|too many/i.test(m)) return '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.';
+    if(/same password|different from the old/i.test(m)) return '지금 비밀번호와 다른 비밀번호로 해 주세요.';
+    if(/at least|weak|short/i.test(m)) return '비밀번호는 '+C.minPassword+'자 이상으로 해 주세요.';
+    return '문제가 생겼어요. 잠시 뒤에 다시 해 주세요.';
+  }
+  async function api(path, opt, useAuth){
+    opt = opt || {}; const h = Object.assign({ apikey: C.key }, opt.headers || {});
+    if(useAuth !== false){ await ensureFresh(); h.Authorization = 'Bearer ' + (sess ? sess.access_token : C.key); }
+    if(opt.body && !h['Content-Type']) h['Content-Type'] = 'application/json';
+    const r = await fetch(C.url + path, { method: opt.method || 'GET', headers: h, body: opt.body, keepalive: !!opt.keepalive });
+    let b = null; try{ b = await r.json(); }catch(e){}
+    return { ok: r.ok, status: r.status, body: b };
+  }
+  function adopt(b){ sess = { access_token: b.access_token, refresh_token: b.refresh_token, expires_at: b.expires_at || (Math.floor(Date.now()/1000) + (b.expires_in||3600)), user: b.user || (sess && sess.user) }; saveSess(); uid = sess.user && sess.user.id; }
+  let refreshing = null;
+  async function ensureFresh(){
+    if(!sess) return;
+    if(sess.expires_at - 60 > Date.now()/1000) return;
+    if(!refreshing) refreshing = (async()=>{
+      const r = await api('/auth/v1/token?grant_type=refresh_token', { method:'POST', body: JSON.stringify({ refresh_token: sess.refresh_token }) }, false);
+      if(r.ok) adopt(r.body); else if(r.status>=400 && r.status<500){ clearSess(); }
+    })().finally(()=>{ refreshing = null; });
+    await refreshing;
+  }
+  async function signIn(id, pw){
+    const r = await api('/auth/v1/token?grant_type=password', { method:'POST', body: JSON.stringify({ email: toEmail(id), password: pw }) }, false);
+    if(!r.ok) return errMsg(r.status, r.body);
+    adopt(r.body); return '';
+  }
+  async function signUp(name, pw, pw2){
+    name = String(name||'').normalize('NFC').trim().replace(/\s+/g,'');
+    if(!NAME_RE.test(name)) return '이름은 공백 없이 10글자 이하(한글·영어·숫자)로 적어 주세요.';
+    if(String(pw).length < C.minPassword) return '비밀번호는 '+C.minPassword+'자 이상으로 해 주세요.';
+    if(pw !== pw2) return '비밀번호 확인이 달라요.';
+    const r = await api('/auth/v1/signup', { method:'POST', body: JSON.stringify({ email: toEmail(name), password: pw, data: { name } }) }, false);
+    if(!r.ok) return errMsg(r.status, r.body);
+    if(!r.body || !r.body.access_token) return '가입은 됐지만 바로 로그인되지 않았어요. 선생님께 알려 주세요.';
+    adopt(r.body); return '';
+  }
+  /* ----- 내용(교재 데이터) : 로그인한 사람에게만 내려옴 ----- */
+  async function loadContent(){
+    const r = await api('/rest/v1/app_content?select=name,body&order=name.asc');
+    if(r.status===401){ clearSess(); return 'expired'; }
+    if(!r.ok || !Array.isArray(r.body)) return 'fail';
+    if(r.body.length < 3) return 'fail';
+    const order = ['data_lessons.js','data_quiz.js','data_sheet.js'];
+    const code = order.map(n => (r.body.find(x=>x.name===n)||{}).body || '').join('\n');
+    const s = document.createElement('script'); s.textContent = code; document.head.appendChild(s); s.remove();
+    return 'ok';
+  }
+  /* ----- 학습 기록 동기화 ----- */
+  const kProg = () => BASE + '::' + uid, kDirty = () => BASE + '::dirty::' + uid;
+  function setSync(t, bad){ const e = document.getElementById('sync'); if(e){ e.textContent = t; e.style.color = bad ? '#b45309' : ''; } }
+  async function pushNow(keepalive){
+    if(!uid) return; const j = ls.get(kProg()); if(!j) return;
+    if(pushing && !keepalive) return; pushing = true; setSync('☁ 저장 중…');
+    try{
+      let data; try{ data = JSON.parse(j); }catch(e){ pushing = false; return; }
+      const r = await api('/rest/v1/progress?on_conflict=user_id', { method:'POST', keepalive: !!keepalive, headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: uid, data, updated_at: new Date().toISOString() }) });
+      if(r.ok){ if(ls.get(kProg()) === j) ls.del(kDirty()); setSync('☁ 저장됨'); } else { setSync('☁ 나중에 저장', true); }
+    }catch(e){ setSync('☁ 오프라인(나중에 저장)', true); }
+    pushing = false;
+    if(ls.get(kDirty()) && !syncTimer) queuePush(ls.get(kProg()), 4000);
+  }
+  function queuePush(j, delay){ if(!uid) return; if(j) ls.set(kDirty(), '1'); clearTimeout(syncTimer); syncTimer = setTimeout(()=>{ syncTimer = null; pushNow(); }, delay==null ? 1500 : delay); }
+  async function pullProgress(){
+    const r = await api('/rest/v1/progress?select=data&user_id=eq.' + uid);
+    const local = ls.get(kProg()), dirty = ls.get(kDirty());
+    if(r.ok){
+      const row = Array.isArray(r.body) && r.body[0];
+      if(dirty && local){ await pushNow(); }
+      else if(row && row.data && Object.keys(row.data).length){ ls.set(kProg(), JSON.stringify(row.data)); }
+      else if(local){ await pushNow(); }
+      setSync('☁ 저장됨');
+    } else setSync('☁ 오프라인', true);
+  }
+  window.addEventListener('online', ()=>{ if(uid && ls.get(kDirty())) pushNow(); });
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && uid && ls.get(kDirty())) pushNow(true); });
+  window.addEventListener('pagehide', ()=>{ if(uid && ls.get(kDirty())) pushNow(true); });
 
-{id:'l2', unit:'u1', title:'된소리 표기와 겹쳐 나는 소리 (제5·13항)', icon:'🔊', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:6,
- one:'한 단어 안에서 뚜렷한 까닭 없이 나는 된소리는 ==된소리로 적고==, 단 ==ㄱ·ㅂ 받침== 뒤의 된소리는 ==적지 않는다==(깍두기·법석). 같거나 비슷한 음절이 ==겹치면== 같은 글자로 적는다(제13항).',
- steps:[
-  {t:'① 제5항 원칙: 된소리로 적는 경우', h:`
-   <table><tr><th>조건</th><th>예 (표기)</th></tr>
-   <tr><td>==두 모음 사이==에서 나는 된소리</td><td>소쩍새, 어깨, 오빠, 으뜸, 아끼다, 기쁘다, 깨끗이, 해쓱하다, 이따금, 거꾸로</td></tr>
-   <tr><td>==ㄴ, ㄹ, ㅁ, ㅇ 받침== 뒤에서 나는 된소리</td><td>산뜻하다, 잔뜩, 살짝, 훨씬, 담뿍, 몽땅, 엉뚱</td></tr></table>
-   <p class="note">‘마음껏·소신껏·힘껏’처럼 접미사 ‘-껏’이 붙은 말도 된소리로 적어요(ㅁ·ㄴ 받침 뒤 된소리).</p>`},
-  {t:'② 다만: ㄱ·ㅂ 받침 뒤는 된소리로 적지 않는다', h:`
-   <p>‘ㄱ, ㅂ’ 받침 뒤에서 나는 된소리는, <b>같은 음절이나 비슷한 음절이 겹쳐 나는 경우가 아니면</b> 된소리로 적지 아니한다.</p>
-   <table><tr><th>소리</th><th>바른 표기</th><th>틀린 표기</th></tr>
-   <tr><td>[깍뚜기]</td><td>==깍두기==</td><td>깍뚜기</td></tr>
-   <tr><td>[법썩]</td><td>==법석==</td><td>법썩</td></tr>
-   <tr><td>[싹뚝]</td><td>==싹둑==</td><td>싹뚝</td></tr>
-   <tr><td>[국쑤]·[딱찌]·[갑짜기]·[몹씨]</td><td>국수·딱지·갑자기·몹시</td><td>국쑤·딱찌·갑짜기·몹씨</td></tr></table>`},
-  {t:'③ 제13항: 겹쳐 나는 소리는 같은 글자로', h:`
-   <p>한 단어 안에서 <b>같은 음절이나 비슷한 음절이 겹쳐 나는 부분</b>은 같은 글자로 적는다.</p>
-   <p>딱딱, 쌕쌕, 씩씩, 똑딱똑딱, ==쓱싹쓱싹==, 씁쓸하다, 짭짤하다, 싹싹하다</p>
-   <p>→ ㄱ·ㅂ 받침 뒤라도 ==겹쳐 나는 경우==이므로 된소리로 적는다. (‘쓱삭쓱삭’ ✗)</p>`},
-  {t:'④ 헷갈리지 말자: 표기에 반영하지 않는 된소리', h:`
-   <ul><li><b>된소리되기(음운 변동)</b>는 표기에 ==반영하지 않는다==: ‘법석’은 [법썩]이지만 ‘ㅅ’을 된소리로 적지 않는다.</li>
-   <li><b>합성어의 사잇소리 현상</b>도 한 단어 안의 ‘뚜렷한 까닭 없이 나는 된소리’가 ==아니다==: 문고리[문꼬리], 손재주[손째주], 강줄기[강쭐기]는 ==까닭이 있는== 된소리라서 제5항 대상이 아니다.</li>
-   <li>애초에 된소리로 소리 나지 않는 ‘번개’는 제5항과 관계가 없다.</li></ul>`}
- ],
- tip:'<b>“ㄱ·ㅂ 뒤는 안 적는다(깍두기·법석·국수)”</b> + <b>“겹치면 적는다(쓱싹쓱싹)”</b> + <b>“ㄴㄹㅁㅇ 뒤·모음 사이는 적는다(잔뜩·오빠)”</b>.',
- traps:['‘깍두기’는 [깍뚜기]로 소리 나지만 ‘깍뚜기’로 적지 않아요. ㄱ 받침 뒤이고 겹치는 음절도 아니에요.','‘산뜻하다·잔뜩’은 ㄴ 받침 뒤의 된소리라서 ==된소리로 적어요==. (‘산듯하다·잔득’ ✗)','‘쓱싹쓱싹·똑딱똑딱’은 ㄱ 받침 뒤지만 ==겹쳐 나는== 경우라서 된소리로 적어요.']},
+  async function changePassword(pw){
+    if(String(pw).length < C.minPassword) return '비밀번호는 '+C.minPassword+'자 이상으로 해 주세요.';
+    const r = await api('/auth/v1/user', { method:'PUT', body: JSON.stringify({ password: pw }) });
+    return r.ok ? '' : errMsg(r.status, r.body);
+  }
+  async function logout(){
+    try{ if(uid && ls.get(kDirty())){ await pushNow(); } await api('/auth/v1/logout', { method:'POST' }); }catch(e){}
+    if(uid){ ls.del(kProg()); ls.del(kDirty()); }
+    clearSess(); uid = null; try{ location.reload(); }catch(e){}
+  }
 
-{id:'l3', unit:'u1', title:'구개음화·ㅅ 받침·ㅖ·ㅢ 표기 (제6~9항)', icon:'✏️', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:6,
- one:'소리가 달라져도 ==ㄷ·ㅌ + 이/히==는 ==ㄷ·ㅌ으로 적고==(굳이·같이), ㄷ으로 적을 근거가 없으면 ==ㅅ==(웃어른), ‘계·례·폐·혜’의 ‘ㅖ’와 ==‘ㅢ’==는 소리가 달라도 그대로 적는다.',
- steps:[
-  {t:'① 제6항: ㄷ·ㅌ 받침 + -이(-)/-히-', h:`
-   <p>‘ㄷ, ㅌ’ 받침 뒤에 종속적 관계를 가진 ‘-이(-)’나 ‘-히-’가 올 적에는, 그 ‘ㄷ, ㅌ’이 ‘ㅈ, ㅊ’으로 소리 나더라도 ‘ㄷ, ㅌ’으로 적는다.</p>
-   <table><tr><th>표기</th><th>소리</th></tr>
-   <tr><td>==굳이==, ==미닫이==, ==해돋이==, ==맏이==</td><td>[구지] [미다지] [해도지] [마지]</td></tr>
-   <tr><td>==같이==, 붙이다</td><td>[가치] [부치다]</td></tr>
-   <tr><td>==걷히다==, ==닫히다==, ==묻히다==</td><td>[거치다] [다치다] [무치다]</td></tr></table>
-   <p class="note">소리가 [지·치]로 나는 것은 ‘구개음화’이지만, 표기는 ==본 모양(ㄷ·ㅌ)==을 밝혀 적어요 → 표의주의!</p>`},
-  {t:'② 제7항: ㄷ 소리 받침 중 ㄷ으로 적을 근거가 없으면 ㅅ', h:`
-   <p>‘ㄷ’ 소리로 나는 받침 중에서 ‘ㄷ’으로 적을 근거가 없는 것은 ‘ㅅ’으로 적는다.</p>
-   <p>덧저고리, 돗자리, 엇셈, ==웃어른==, 핫옷, 무릇, 사뭇, 얼핏, 자칫하면, 뭇사람, ==옛==날, ==첫==사랑, ==헛==수고</p>
-   <p class="note">음절 끝에서 [ㄷ]으로 소리 나는 받침은 ㄷ, ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ 등이에요. 뒤에 모음이 올 때 ㄷ으로 소리 나는 ‘근거’(예: 믿어, 걷어)가 있으면 ㄷ으로 적어요.</p>`},
-  {t:'③ 제8항: ‘계, 례, 몌, 폐, 혜’의 ㅖ', h:`
-   <p>‘ㅖ’가 ‘ㅔ’로 소리 나는 경우가 있더라도 ==‘ㅖ’로 적는다==.</p>
-   <p>계수(桂樹), 혜택(惠澤), 사례(謝禮), 혼례(婚禮), 폐품(廢品), 시계</p>
-   <p><b>다만</b> 다음 말은 본음대로 ‘게’로 적는다: ==게송, 게시판, 휴게실==. (국기 ==게양==대도 ‘게’)</p>`},
-  {t:'④ 제9항: ㅢ', h:`
-   <p>‘의’나, 자음을 첫소리로 가지고 있는 음절의 ‘ㅢ’는 ‘ㅣ’로 소리 나는 경우가 있더라도 ==‘ㅢ’로 적는다==.</p>
-   <p>의의(意義), 본의, ==무늬==, 보늬, 하늬바람, 늴리리, ==닁큼==, ==희망==, 유희, ==띄어쓰기==, 씌어</p>`}
- ],
- tip:'<b>“굳이·같이·해돋이”</b>는 소리가 [지·치]여도 <b>ㄷ·ㅌ을 지킨다</b>! <b>“웃어른·옛날·첫사랑”</b>은 <b>ㅅ</b>!',
- traps:['‘해돋이’를 ‘해도지’로 적지 않아요. ㄷ + -이 → ==해돋이==.','‘웃어른’은 ‘ㄷ’으로 적을 근거가 없어서 ==ㅅ==을 써요. (‘욷어른’ ✗)','‘게시판·휴게실’은 ‘게’로 적는 예외예요. 그 밖의 ‘계·례·폐·혜’는 ‘ㅖ’로 적어요.','‘무늬’를 ‘무니’로 적지 않아요. ‘ㅢ’는 ‘ㅣ’로 소리 나도 ==ㅢ로 적어요==.']},
-{id:'l13', unit:'u1', title:'국어 규범과 표준 발음 (표준어·ㄴ 첨가·겹받침)', icon:'🏛️', src:'교과서 3-2 · 자습서 · 어문 규범', min:7,
- one:'맞춤법·표준어·표준 발음·로마자 표기는 ==국어 규범(어문 규범)==이며, 규범은 ==의사소통의 혼란을 줄이기== 위한 사회적 약속이다. 언어는 ==변하므로== 규범도 달라질 수 있다.',
- steps:[
-  {t:'① 어문 규범', h:`
-   <table><tr><th>규범</th><th>내용</th></tr>
-   <tr><td>==한글 맞춤법==</td><td>표준어를 한글로 어떻게 적을지 (소리대로 + 어법에 맞도록, 띄어쓰기)</td></tr>
-   <tr><td>==표준어 규정==</td><td>표준어 사정 원칙 + 표준 발음법</td></tr>
-   <tr><td>==국어의 로마자 표기법==</td><td>한글을 로마자로 적는 방법</td></tr></table>
-   <p><b>표준어 사정 원칙 제1항</b>: 표준어는 ==교양 있는 사람들이 두루 쓰는 현대 서울말==로 정함을 원칙으로 한다.</p>
-   <p class="note">국어 규범은 고정불변이 아니에요. 언중의 쓰임이 널리 퍼지면 복수 표준어를 인정하기도 해요: ==짜장면/자장면, 먹거리/먹을거리, 눈꼬리/눈초리, 맨날/만날, 복숭아뼈/복사뼈==(2011년 추가).</p>`},
-  {t:'② 표준 발음 — ㄴ 첨가와 겹받침', h:`
-   <p><b>ㄴ 첨가(표준 발음법 제29항)</b>: 합성어·파생어에서 앞말이 ==자음으로 끝나고== 뒷말 첫음절이 ‘이, 야, 여, 요, 유’이면 ‘ㄴ’을 첨가해 발음한다. 표기에는 ==반영하지 않는다==.</p>
-   <p>솜이불[솜ː니불], 홑이불[혼니불], 꽃잎[꼰닙], 막일[망닐], 색연필[생년필], 한여름[한녀름], 담요[담ː뇨], 영업용[영엄뇽]</p>
-   <table><tr><th>겹받침</th><th>예</th></tr>
-   <tr><td>자음 앞·어말에서 한 소리만</td><td>닭[닥], 값[갑], 몫[목], 읊다[읍따], 넓다[널따], 앉다[안따]</td></tr>
-   <tr><td>예외</td><td>밟다[밥ː따]</td></tr>
-   <tr><td>‘ㄺ’은 ‘ㄱ’ 앞에서 [ㄹ]</td><td>읽고[일꼬], 맑게[말께] / 읽지[익찌]</td></tr></table>`},
- ],
- tip:'<b>“규범은 약속, 약속은 바뀔 수 있다”</b> → 복수 표준어(짜장면)가 그 증거!',
- traps:['ㄴ 첨가는 ==발음==일 뿐 ==표기에 반영하지 않아요==. (솜이불 ✓, 솜니불 ✗)','‘짜장면’은 2011년 ‘자장면’과 함께 ==복수 표준어==로 인정되었어요.']},
+  let cssDone = false;
+  function css(){
+    if(cssDone) return; cssDone = true;
+    const s = document.createElement('style'); s.textContent = [
+      'body.locked main,body.locked nav.tabs,body.locked header.top{display:none!important}',
+      '#auth{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#eff6ff,#f4f6fb 55%,#fff7ed);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}',
+      '#auth .box{width:100%;max-width:400px;background:#fff;border:1px solid var(--bd);border-radius:18px;padding:24px 20px;box-shadow:0 10px 30px rgba(15,23,42,.10)}',
+      '#auth h1{margin:0 0 4px;font-size:1.35rem}#auth .sub{color:var(--mu);font-size:.85rem;margin:0 0 16px}',
+      '#auth .seg{display:flex;background:#eef2f7;border-radius:12px;padding:4px;margin-bottom:14px}','#auth .seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font:inherit;font-weight:700;color:var(--mu);cursor:pointer}','#auth .seg button.on{background:#fff;color:var(--pr);box-shadow:0 1px 3px rgba(0,0,0,.12)}',
+      '#auth label{display:block;font-size:.8rem;font-weight:700;margin:10px 0 4px}',
+      '#auth input[type=text],#auth input[type=password]{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}',
+      '#auth input:focus{outline:2px solid var(--pr);border-color:transparent}',
+      '#auth .rem{display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-size:.88rem;font-weight:400}',
+      '#auth .go{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--pr);color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}',
+      '#auth .go:disabled{opacity:.6;cursor:wait}',
+      '#auth .msg{min-height:1.3em;margin-top:10px;font-size:.85rem;color:var(--no);font-weight:700}',
+      '#auth .note{margin-top:14px;font-size:.75rem;color:var(--mu);line-height:1.5;background:none;border:0;padding:0;border-radius:0}',
+      '#auth .link{background:none;border:0;color:var(--pr);font:inherit;font-size:.82rem;cursor:pointer;padding:6px 0;text-decoration:underline}',
+      '.top .who{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:600;font-size:.8rem;flex-shrink:0;white-space:nowrap}',
+      '.top .who #sync{font-weight:400;color:var(--mu);font-size:.72rem}',
+      '@media(max-width:520px){.top .who #sync{display:none}.top .who{gap:4px}}',
+      '.top .who button{border:1px solid var(--bd);background:#fff;border-radius:99px;padding:4px 9px;font:inherit;font-size:.76rem;cursor:pointer}'
+    ].join('\n'); document.head.appendChild(s);
+  }
+  function el(tag, attrs, kids){ const e = document.createElement(tag); Object.entries(attrs||{}).forEach(([k,v])=>{ if(k==='class') e.className=v; else if(k==='text') e.textContent=v; else e.setAttribute(k,v); }); (kids||[]).forEach(c=>e.appendChild(c)); return e; }
 
-/* ───────── 2. 두음 법칙과 사이시옷 ───────── */
-{id:'l4', unit:'u2', title:'두음 법칙과 ‘열·율 / 렬·률’ (제10~12항)', icon:'🔡', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:7,
- one:'한자음 ‘ㄴ·ㄹ’이 ==단어 첫머리==에 오는 것을 꺼리는 현상이 두음 법칙. ==단어 첫머리 이외==는 본음대로 적고, ‘렬·률’은 ==모음이나 ㄴ 받침== 뒤에서 ‘열·율’로 적는다.',
- steps:[
-  {t:'① 제10·11·12항 한눈에', h:`
-   <table><tr><th>본음</th><th>단어 첫머리 (두음 법칙 적용)</th><th>단어 첫머리 이외 (본음대로)</th></tr>
-   <tr><td>녀 뇨 뉴 니</td><td>==여자==, 요소, 유대, 익명</td><td>남녀, 당뇨, 은닉</td></tr>
-   <tr><td>랴 려 례 료 류 리</td><td>==양심==, ==역사==, ==예의==, 용궁, 유행, 이발</td><td>선량, 협력, 사례, 혼례, 하류, 진리</td></tr>
-   <tr><td>라 래 로 뢰 루 르</td><td>==낙원==, ==내일==, ==노인==, 뇌성, 누각, 능묘</td><td>쾌락, 거래, 왕래, 지뢰, 고루, 연로</td></tr></table>
-   <p>‘노동(勞動)’은 첫머리 ‘로→노’로 두음 법칙이 적용된 표기이고, ‘근로(勤勞)’의 ‘로’는 첫머리가 아니라서 ==본음 그대로==예요.</p>
-   <p class="note">의존 명사 ‘년(몇 년)·냥(몇 냥)·리(몇 리, 그럴 리가 없다)’는 두음 법칙을 적용하지 않고 ==본음대로== 적어요.</p>`},
-  {t:'② ‘렬·률’ 규칙 (제11항 붙임) — 시험 1순위', h:`
-   <p>‘렬, 률’은 <b>모음이나 ‘ㄴ’ 받침 뒤</b>에서는 ==‘열, 율’==로, <b>그 밖의 받침 뒤</b>에서는 ==‘렬, 률’==로 적는다.</p>
-   <table><tr><th>앞 글자 끝</th><th>쓰는 형태</th><th>예</th></tr>
-   <tr><td>모음</td><td>열 · 율</td><td>나열, 치열, 비열 / 비율, 규율, 실패율, 이자율</td></tr>
-   <tr><td>ㄴ 받침</td><td>열 · 율</td><td>분열, 선열 / 선율, 운율, 백분율, 환율</td></tr>
-   <tr><td>그 밖의 받침 (ㄱ, ㅇ, ㅂ …)</td><td>렬 · 률</td><td>행렬 / 합격률, 성공률, 출석률, 능률, 명중률, 취업률</td></tr></table>
-   <p>※ ‘나열(羅列)’, ‘분열(分裂)’은 있는 그대로 모음·ㄴ 뒤라서 ‘열’이에요. (‘나렬·분렬’ ✗)</p>`},
-  {t:'③ 접두사처럼 쓰이는 한자 · 합성어', h:`
-   <p>접두사처럼 쓰이는 한자가 붙은 말이나 합성어에서 <b>뒷말의 첫소리가 ‘ㄴ’이나 ‘ㄹ’ 소리로 나더라도</b> 두음 법칙에 따라 적는다.</p>
-   <p>신여성(新女性), 공염불(空念佛), 남존여비(男尊女卑), ==역이용(逆利用)==, ==연이율(年利率)==, 해외여행(海外旅行), 열역학(熱力學)</p>
-   <p>고유어나 외래어 뒤에 결합되는 한자어는 두음 법칙에 따라 적는다: ==구름양==, ==어린이난==, 가십난</p>
-   <p>한자어 뒤에서는 본음대로: ==강수량==, ==가정란==, ==독자란==</p>`}
- ],
- tip:'<b>“모음·ㄴ 뒤는 열·율, 나머지는 렬·률”</b> → 나열·비율·분열·선율 / 행렬·합격률·능률·성공률.',
- traps:['‘합격율·출석율·능율·성공율’은 모두 ✗ → ==합격률·출석률·능률·성공률== (ㄴ이 아닌 받침 뒤).','‘나렬·운률·분렬’도 ✗ → ==나열·운율·분열== (모음·ㄴ 뒤).','‘연이율·역이용’은 첫머리가 아니어도 접두사처럼 쓰인 한자라서 ==두음 법칙을 적용한 표기==예요.','‘근로·쾌락·거래’처럼 첫머리가 아니면 두음 법칙을 적용하지 않아요.']},
+  function showLogin(onOk, note, startMode){
+    css(); document.body.classList.add('locked');
+    let mode = startMode || 'login';
+    const root = el('div', {id:'auth'}); const box = el('div', {class:'box'}); root.appendChild(box); document.body.appendChild(root);
+    function render(msgText){
+      box.textContent = '';
+      box.appendChild(el('h1', {text:'📘 '+C.title}));
+      box.appendChild(el('p', {class:'sub', text:C.subtitle}));
+      const seg = el('div', {class:'seg'});
+      [['login','로그인'],['signup','계정 만들기']].forEach(([m,t])=>{ const b = el('button', {type:'button', text:t, class: mode===m?'on':''}); b.onclick = ()=>{ mode=m; render(''); }; seg.appendChild(b); });
+      box.appendChild(seg);
+      const form = el('form', {autocomplete:'on'}); box.appendChild(form);
+      form.appendChild(el('label', {for:'au-name', text: mode==='signup' ? '이름 (공백 없이 10글자 이하)' : '이름'}));
+      const nameIn = el('input', {type:'text', id:'au-name', maxlength:'10', placeholder: mode==='signup' ? '예: 김민수' : '', autocomplete:'username', autocapitalize:'none', autocorrect:'off', spellcheck:'false'}); form.appendChild(nameIn);
+      form.appendChild(el('label', {for:'au-pw', text:'비밀번호'}));
+      const pwIn = el('input', {type:'password', id:'au-pw', placeholder: mode==='signup' ? C.minPassword+'자 이상' : '', autocomplete: mode==='signup' ? 'new-password' : 'current-password'}); form.appendChild(pwIn);
+      let pw2In = null;
+      if(mode==='signup'){ form.appendChild(el('label', {for:'au-pw2', text:'비밀번호 확인'})); pw2In = el('input', {type:'password', id:'au-pw2', autocomplete:'new-password'}); form.appendChild(pw2In); }
+      const remLabel = el('label', {class:'rem'}); const rem = el('input', {type:'checkbox', id:'au-rem'}); rem.checked = true; remLabel.appendChild(rem); remLabel.appendChild(document.createTextNode('이 기기에서 로그인 유지')); form.appendChild(remLabel);
+      const go = el('button', {type:'submit', class:'go', text: mode==='signup' ? '계정 만들고 시작하기' : '로그인'}); form.appendChild(go);
+      const msg = el('div', {class:'msg', role:'alert', text: msgText || ''}); form.appendChild(msg);
+      form.onsubmit = async ev => {
+        ev.preventDefault();
+        if(!nameIn.value.trim() || !pwIn.value){ msg.textContent = '이름과 비밀번호를 입력해 주세요.'; return; }
+        go.disabled = true; const label = go.textContent; go.textContent = '확인 중…'; msg.textContent = '';
+        remember = rem.checked;
+        let err = '';
+        try{ err = mode==='signup' ? await signUp(nameIn.value, pwIn.value, pw2In.value) : await signIn(nameIn.value, pwIn.value); }
+        catch(e){ err = '인터넷 연결을 확인해 주세요.'; }
+        if(err){ msg.textContent = err; go.disabled = false; go.textContent = label; return; }
+        root.remove(); document.body.classList.remove('locked'); onOk();
+      };
+      box.appendChild(el('p', {class:'note', text: mode==='signup' ? '처음이면 여기서 직접 계정을 만들어요. 이메일은 필요 없어요. 동명이인이면 이름 뒤에 숫자를 붙여요. 비밀번호는 잊으면 찾을 수 없으니 꼭 기억해 두세요.' : '학습 기록은 계정에 저장되어 다른 기기에서도 같은 이름으로 로그인하면 이어서 볼 수 있어요.'}));
+      setTimeout(()=>nameIn.focus(), 30);
+    }
+    render(note);
+  }
+  function showLoading(t){ css(); document.body.classList.add('locked'); let r = document.getElementById('auth'); if(!r){ r = el('div', {id:'auth'}); r.appendChild(el('div', {class:'box'})); document.body.appendChild(r); } const b = r.firstChild; b.textContent=''; b.appendChild(el('h1', {text:'📘 '+C.title})); b.appendChild(el('p', {class:'sub', text:t})); return r; }
+  function hideLoading(){ const r = document.getElementById('auth'); if(r) r.remove(); document.body.classList.remove('locked'); }
+  let teacherUI = null, booted = false;
+  function mountWho(){
+    const wrap = document.querySelector('header.top > div'); if(!wrap || document.getElementById('who')) return;
+    const w = el('span', {class:'who', id:'who'}); w.appendChild(document.createTextNode('👤 '+dispName()));
+    w.appendChild(el('span', {id:'sync', text:'☁ 저장됨'}));
+    if(teacherUI){ const tb = el('button', {type:'button', text:'📊 현황', title:'학생 현황으로 돌아가기'}); tb.onclick = () => teacherUI.open(); w.appendChild(tb); }
+    const pb = el('button', {type:'button', text:'🔑', title:'비밀번호 변경', 'aria-label':'비밀번호 변경'}); pb.onclick = changePwUI; w.appendChild(pb);
+    const b = el('button', {type:'button', text:'로그아웃'}); b.onclick = () => logout(); w.appendChild(b);
+    wrap.appendChild(w); css();
+  }
+  async function changePwUI(){ const p = prompt('새 비밀번호를 입력해 주세요. ('+C.minPassword+'자 이상)'); if(p===null) return; const e = await changePassword(p); alert(e || '비밀번호를 바꿨어요.'); }
+  async function checkTeacher(){ try{ const r = await api('/rest/v1/rpc/is_teacher', { method:'POST', body:'{}' }); return r.ok && r.body === true; }catch(e){ return false; } }
+  async function start(boot, note){
+    showLoading('불러오는 중…');
+    let st = 'fail'; try{ st = await loadContent(); }catch(e){}
+    if(st==='expired'){ hideLoading(); showLogin(b=>start(boot,b), '로그인이 끝났어요. 다시 로그인해 주세요.'); return; }
+    if(st!=='ok'){ const r = showLoading('내용을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); const b = el('button', {type:'button', class:'go', text:'다시 시도'}); b.onclick = () => start(boot); r.firstChild.appendChild(b); const o = el('button', {type:'button', class:'link', text:'로그아웃'}); o.onclick = () => logout(); r.firstChild.appendChild(o); return; }
+    const teacher = await checkTeacher();
+    if(teacher){
+      hideLoading();
+      teacherUI = TEACHER.show({ api: (p,o)=>api(p,o), onLogout: logout, onPw: changePwUI, onApp: async ()=>{ if(!booted){ booted = true; await pullProgress(); mountWho(); boot(); } else { const t = document.getElementById('teacher'); if(t) t.style.display = 'none'; } } });
+      return;
+    }
+    await pullProgress();
+    hideLoading(); booted = true; mountWho(); boot();
+  }
+  return {
+    logout, changePassword, name: dispName,
+    storageKey(base){ return base + '::' + uid; },
+    queuePush(j){ queuePush(j); },
+    gate(boot){
+      const go = n => start(boot, n);
+      if(loadSess()){ uid = sess.user && sess.user.id; if(!uid){ clearSess(); showLogin(go); return; } start(boot); }
+      else showLogin(go);
+    }
+  };
+})();
 
-{id:'l5', unit:'u2', title:'사이시옷 표기 (제30항)', icon:'🧷', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:8,
- one:'사이시옷은 ==합성어==에서 ==고유어가 포함==되고 ==앞말이 모음으로 끝나며== ==사잇소리 현상==(된소리·ㄴ 덧남·ㄴㄴ 덧남)이 있을 때 적는다. 한자어끼리는 ==곳간·셋방·숫자·찻간·툇간·횟수== 6개만!',
- steps:[
-  {t:'① 사이시옷을 적는 조건 (모두 만족!)', h:`
-   <table><tr><th>조건</th><th>설명</th></tr>
-   <tr><td>㉠ ==합성어==</td><td>두 말이 결합한 말 (접미사가 붙은 파생어 ✗)</td></tr>
-   <tr><td>㉡ ==고유어 포함==</td><td>고유어+고유어, 고유어+한자어, 한자어+고유어 (한자어+한자어, 외래어 ✗)</td></tr>
-   <tr><td>㉢ ==앞말이 모음으로 끝남==</td><td>앞말에 받침이 있으면 사이시옷을 쓸 자리가 없음</td></tr>
-   <tr><td>㉣ ==사잇소리 현상==</td><td>뒷말 첫소리가 된소리로 나거나 / ‘ㄴ, ㅁ’ 앞에서 ‘ㄴ’이 덧나거나 / 모음 앞에서 ‘ㄴㄴ’이 덧남</td></tr></table>`},
-  {t:'② 사잇소리 현상 세 가지와 예', h:`
-   <table><tr><th>현상</th><th>예</th></tr>
-   <tr><td>뒷말 첫소리가 ==된소리==로 남</td><td>나뭇가지[나무까지], 냇가, 바닷가, 햇볕, 찻집, 전셋집, 등굣길, 하굣길</td></tr>
-   <tr><td>뒷말 첫소리 ㄴ·ㅁ 앞에서 ==ㄴ== 덧남</td><td>아랫마을[아랜마을], 빗물[빈물], 콧물, 제삿날, 훗날, 툇마루</td></tr>
-   <tr><td>뒷말 첫모음 앞에서 ==ㄴㄴ== 덧남</td><td>나뭇잎[나문닙], 깻잎, 베갯잇, 예삿일, 가욋일, 두렛일</td></tr></table>`},
-  {t:'③ 한자어끼리는 딱 6개', h:`
-   <p>두 음절로 된 한자어 중 사이시옷을 쓰는 것은 <b>==곳간(庫間), 셋방(貰房), 숫자(數字), 찻간(車間), 툇간(退間), 횟수(回數)==</b> 6개뿐!</p>
-   <p>그 밖의 한자어끼리는 쓰지 않는다: 개수(個數), 대가(代價), 초점, 내과, 치과, 전세방, 마구간(馬廐間)</p>`},
-  {t:'④ 사이시옷이 ‘없는’ 경우 — ㄴ 첨가', h:`
-   <table><tr><th>구분</th><th>예</th><th>이유</th></tr>
-   <tr><td>앞말에 ==받침==이 있음 (ㄴ 첨가)</td><td>솜이불[솜ː니불], 홑이불, 콩엿[콩녇], 삯일[상닐], 색연필[생년필]</td><td>ㄴ이 덧나지만 사이시옷을 쓸 자리가 없음</td></tr>
-   <tr><td>한자어+한자어</td><td>개수, 대가, 치과, 내과</td><td>6개 예외가 아님</td></tr>
-   <tr><td>사잇소리 현상 ==없음==</td><td>머리말, 인사말, 장미꽃</td><td>된소리·ㄴ 덧남이 없음</td></tr>
-   <tr><td>==파생어==</td><td>해님, 나무꾼</td><td>‘-님’, ‘-꾼’은 접미사 (합성어 ✗)</td></tr>
-   <tr><td>==외래어==가 포함</td><td>피자집, 핸드폰</td><td>순우리말과 한자어에 한정</td></tr>
-   <tr><td>뒷말이 이미 ==거센소리·된소리==</td><td>위쪽, 위층, 뒤편, 뒤풀이, 아래쪽</td><td>‘윗-’이 아니라 ==‘위-’==</td></tr></table>
-   <p class="note">‘웃어른·웃돈’처럼 위아래 구분이 없는 말은 ‘웃-’, 구분이 있으면 ‘윗-’(윗사람, 윗입술, 윗니), 거센소리·된소리 앞에서는 ‘위-’!</p>`}
- ],
- tip:'<b>“모음 끝 + 합성어 + 소리 변화”</b>면 ㅅ! 받침 있으면 ㅅ ✗(ㄴ 첨가), 한자어끼리는 <b>곳·셋·숫·찻·툇·횟</b>만!',
- traps:['‘등교길·하교길’ ✗ → ==등굣길·하굣길==. (등교+길 → [등교낄])','‘갯수·마굿간’ ✗ → ==개수·마구간==. (한자어끼리, 6개 예외 아님)','‘햇님’ ✗ → ==해님==. (‘-님’은 접미사, 파생어)','‘피잣집’ ✗ → ==피자집==. (외래어 포함은 사이시옷 ✗)','‘솜이불’은 [솜니불]로 ㄴ이 덧나지만 앞말에 받침(ㅁ)이 있어서 ==사이시옷을 쓰지 않아요==.','‘윗층·윗쪽’ ✗ → ==위층·위쪽== (뒷말이 거센소리·된소리).']},
+/* ===== 선생님 화면: 학생 학습 현황 (읽기 전용) ===== */
+const TEACHER = (function(){
+  const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const plain = h => String(h||'').replace(/<[^>]+>/g,'').replace(/==/g,'');
+  const pad = n => String(n).padStart(2,'0');
+  const todayStr = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+  function ago(iso){
+    if(!iso) return '기록 없음'; const t = new Date(iso).getTime(); const m = Math.round((Date.now()-t)/60000);
+    if(m < 1) return '방금'; if(m < 60) return m+'분 전'; const h = Math.round(m/60); if(h < 24) return h+'시간 전';
+    const d = Math.round(h/24); return d+'일 전';
+  }
+  function calc(row){
+    const S = (row && row.data) || {}; const q = S.q||{}, cards = S.cards||{}, done = S.done||{}, days = S.days||{};
+    let r=0, w=0; Object.values(q).forEach(x=>{ r += x.r||0; w += x.w||0; });
+    const doneN = LESSONS.filter(l=>done[l.id]).length;
+    const mast = CARDS.filter(c=>cards[c.id] && cards[c.id].b>=4).length;
+    const seen = CARDS.filter(c=>cards[c.id] && cards[c.id].n>0).length;
+    const exams = (S.exams||[]);
+    const t = todayStr(); const td = days[t] || {};
+    const lastDay = Object.keys(days).sort().pop() || '';
+    return { S, r, w, t:r+w, acc:(r+w)?r/(r+w):null, doneN, mast, seen, exams, wrong:(S.wrong||[]).length, today:(td.cards||0)+(td.qs||0)+(td.lessons||0), lastDay };
+  }
+  function lessonAcc(S, lid){ let r=0,w=0; QS.filter(q=>q.l===lid).forEach(q=>{ const x=(S.q||{})[q.id]; if(x){ r+=x.r||0; w+=x.w||0; } }); return {r,w,t:r+w,acc:(r+w)?r/(r+w):null}; }
+  const pct = x => x==null ? '-' : Math.round(x*100)+'%';
+  const col = p => p==null ? '#cbd5e1' : p>=0.8 ? '#16a34a' : p>=0.6 ? '#f59e0b' : '#ef4444';
 
-/* ───────── 3. 어법에 맞게 적기 ───────── */
-{id:'l6', unit:'u3', title:'어간과 어미 · 준말 (제15~18·34~40항)', icon:'🧬', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:8,
- one:'용언의 어간과 어미는 ==구별하여 적는다==(제15항). 활용에서 어간·어미가 달라지면 ==달라지는 대로==(제18항), 줄어든 말은 ==준 대로== 적는다(제34~38항).',
- steps:[
-  {t:'① 제15~17항: 구별하여 적기', h:`
-   <ul><li><b>제15항</b> 먹다→먹고·먹어, 좋다→좋고·좋아 (어간 ‘먹-’·‘좋-’을 고정)</li>
-   <li>두 용언이 어울려 된 말은 ==본뜻이 유지==되면 원형을 밝힌다: ==넘어지다, 늘어나다, 돌아가다, 들어가다, 떨어지다==</li>
-   <li>본뜻에서 ==멀어지면== 밝히지 않는다: ==드러나다, 사라지다, 쓰러지다==</li>
-   <li><b>제16항</b> 어간 끝 모음이 ‘ㅏ, ㅗ’면 ‘-아’(막아, 보아), 그 밖의 모음이면 ‘-어’(먹어, 개어, 주어). ‘하다’는 ‘하여(해)’</li>
-   <li><b>제17항</b> 어미 뒤에 덧붙는 조사 ‘요’는 ‘요’로 적는다: 읽어요, 좋지요</li></ul>
-   <p class="note">종결 어미 ‘-(으)시오’: 드시<b>오</b>, 이리 오시<b>오</b> (드시요 ✗). 나열할 때의 연결 어미는 ‘이요’: “이것은 책이요, 저것은 붓이다.”</p>`},
-  {t:'② 제18항: 벗어나는 대로 적기 (불규칙 활용)', h:`
-   <table><tr><th>유형</th><th>활용 예</th></tr>
-   <tr><td>어간 끝 ==ㄹ 탈락==</td><td>갈다: 가니·간·갑니다·가시다 / 놀다: 노니·논</td></tr>
-   <tr><td>어간 끝 ==ㅅ 탈락==</td><td>낫다: 나아·나으니·나았다 / 짓다: 지어·지으니 / 잇다: 이어·이으니</td></tr>
-   <tr><td>어간 끝 ==ㅎ 탈락==</td><td>그렇다: 그러니·그럴·그러면 / 하얗다: 하얘</td></tr>
-   <tr><td>어간 끝 ==ㅜ·ㅡ 탈락==</td><td>푸다: 퍼·펐다 / 끄다: 꺼·껐다 / 바쁘다: 바빠·바빴다</td></tr>
-   <tr><td>어간 끝 ==ㅂ→ㅜ==</td><td>가깝다: 가까워 / 쉽다: 쉬워 / 돕다: 도와 / 곱다: 고와</td></tr>
-   <tr><td>‘하다’ → ‘-여’</td><td>하다: 하여·하였다</td></tr>
-   <tr><td>‘르’ 뒤 ‘-어’→‘-러’</td><td>이르다(至): 이르러 / 푸르다: 푸르러</td></tr>
-   <tr><td>‘르’의 ㅡ 탈락 + ‘-라/-러’</td><td>부르다: 불러 / 가르다: 갈라 / 오르다: 올라</td></tr></table>`},
-  {t:'③ 준말 표기 (제34~38항) — ‘되/돼’ 구별', h:`
-   <table><tr><th>본말</th><th>준말</th><th>예</th></tr>
-   <tr><td>되어 / 되었다</td><td>==돼 / 됐다==</td><td>안 돼, 잘 됐다, 돼서</td></tr>
-   <tr><td>하여</td><td>해</td><td>공부해</td></tr>
-   <tr><td>보아 / 보았다</td><td>봐 / 봤다</td><td>이것 좀 봐, 봤다</td></tr>
-   <tr><td>주어 / 두어 / 바꾸어</td><td>줘 / 둬 / 바꿔</td><td>줘 봐</td></tr>
-   <tr><td>뵈어</td><td>==봬==</td><td>내일 봬요</td></tr>
-   <tr><td>쓰이어 / 보이어</td><td>씌어(쓰여) / 보여</td><td>책에 쓰여 있다</td></tr></table>
-   <p><b>판별법</b>: ‘되/돼’ 자리에 ==‘하/해’==를 넣어 보세요. ‘해’가 어울리면 ==돼==, ‘하’가 어울리면 ==되==. (안 돼요 ← 안 해요 / 되고 ← 하고)</p>`},
-  {t:'④ 제39·40항: ‘-잖-/-찮-’, 줄어드는 ‘하’', h:`
-   <ul><li>‘그렇지 않은’→ ==그렇잖은==, ‘만만하지 않다’→ ==만만찮다==, ‘괜찮다’</li>
-   <li><b>어간 끝음절 ‘하’ 앞이 ==울림소리(모음, ㄴ, ㄹ, ㅁ, ㅇ)==</b> → ‘ㅏ’만 줄고 ‘ㅎ’이 다음 소리와 합쳐 ==거센소리==: 간편하게→간편<b>케</b>, 다정하다→다정<b>타</b>, 연구하도록→연구<b>토</b>록, 흔하다→흔<b>타</b></li>
-   <li><b>어간 끝음절 ‘하’ 앞이 ==안울림소리(ㄱ, ㅂ, ㅅ)==</b> → ‘하’가 ==통째로== 줄어듦: 생각하건대→==생각건대==, 넉넉하지 않다→넉넉지 않다, 섭섭하지 않다→섭섭지 않다, 깨끗하지 않다→깨끗지 않다</li></ul>`}
- ],
- tip:'<b>“안 되/돼?” → “안 하/해?”</b>로 바꿔 보기! 돼 = 되어. 그리고 <b>ㄱ·ㅂ·ㅅ 뒤 ‘하’는 통째로 탈락</b>(생각건대·넉넉지), 그 밖에는 거센소리(간편케·다정타).',
- traps:['‘생각컨대’ ✗ → ==생각건대== (ㄱ 뒤라서 ‘하’가 아주 줄어요).','‘드시요’ ✗ → ==드시오== (종결 어미는 -오).','‘안되요·되요’ ✗ → ==안 돼요·돼요==. ‘되고·되면’은 그대로 ‘되’.','‘뵈요’ ✗ → ==봬요== (뵈어요의 준말).','‘낳아·낫다’ 구별: 아기를 낳다(낳아), 병이 낫다(나아·나으니 → ㅅ 탈락).']},
+  function css(){
+    if(document.getElementById('tcss')) return;
+    const s = document.createElement('style'); s.id = 'tcss'; s.textContent = [
+      '#teacher{position:fixed;inset:0;z-index:90;background:#f4f6fb;overflow:auto;padding:14px 12px 40px}',
+      '#teacher .wrap{max-width:980px;margin:0 auto}',
+      '#teacher h1{font-size:1.25rem;margin:4px 0 2px}#teacher h2{font-size:1.02rem;margin:0 0 8px}',
+      '#teacher .tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}',
+      '#teacher .tbar .sp{flex:1}',
+      '#teacher button.tb{border:1px solid var(--bd);background:#fff;border-radius:99px;padding:7px 13px;font:inherit;font-size:.85rem;cursor:pointer;font-weight:600}',
+      '#teacher button.tb.pr{background:var(--pr);color:#fff;border-color:var(--pr)}',
+      '#teacher .box{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}',
+      '#teacher .sum{display:flex;gap:10px;flex-wrap:wrap}#teacher .sum div{flex:1;min-width:110px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px 12px}',
+      '#teacher .sum b{display:block;font-size:1.3rem}#teacher .sum span{font-size:.78rem;color:var(--mu)}',
+      '#teacher .tw{overflow-x:auto}#teacher table{border-collapse:collapse;width:100%;min-width:640px;font-size:.88rem}',
+      '#teacher th,#teacher td{padding:9px 8px;border-bottom:1px solid #eef2f7;text-align:center;white-space:nowrap}',
+      '#teacher th{font-size:.76rem;color:var(--mu);font-weight:700;background:#f8fafc;cursor:pointer}',
+      '#teacher td.nm{text-align:left;font-weight:700}#teacher tr.row{cursor:pointer}#teacher tr.row:hover{background:#f8fafc}',
+      '#teacher .mut{color:var(--mu);font-size:.8rem}',
+      '#teacher .pb{display:inline-block;width:70px;height:8px;background:#e5e7eb;border-radius:99px;vertical-align:middle;overflow:hidden;margin-right:6px}#teacher .pb i{display:block;height:100%}',
+      '#teacher .lr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:.88rem}#teacher .lr .t{flex:1}#teacher .lr .pb{width:110px}',
+      '#teacher .wr{padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:.86rem}#teacher .wr small{color:var(--mu)}',
+      '#teacher .es{background:#f8fafc;border-radius:10px;padding:10px;margin:6px 0;font-size:.86rem;white-space:pre-wrap}',
+      '#teacher .tag{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:99px;padding:2px 8px;font-size:.74rem;margin:2px 3px 0 0}',
+      '#teacher .ok{color:#16a34a;font-weight:700}#teacher .bad{color:#dc2626;font-weight:700}'
+    ].join('\n'); document.head.appendChild(s);
+  }
 
-{id:'l7', unit:'u3', title:'접미사가 붙은 말·합성어 표기 (제19~27·51항)', icon:'🔩', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:9,
- one:'‘어간 + -이/-음(ㅁ)’ 명사와 ‘-이/-히’ 부사는 ==원형을 밝혀 적고==, ==‘-하다·-거리다’가 붙지 않는 어근==이나 본뜻에서 멀어진 것은 ==밝히지 않는다==(개구리·며칠).',
- steps:[
-  {t:'① 제19~22항: 명사·부사·용언 파생', h:`
-   <table><tr><th>규정</th><th>내용</th><th>예</th></tr>
-   <tr><td>제19항</td><td>어간+<b>-이/-음(ㅁ)</b> 명사, <b>-이/-히</b> 부사는 원형을 ==밝힘==</td><td>길이, 높이, 먹이, 웃음, 믿음, 얼음, 삶, 앎, 기쁨, ==만듦==</td></tr>
-   <tr><td>제19항 [다만]</td><td>==본뜻에서 멀어진== 것은 밝히지 않음</td><td>거름(비료), 고름(膿), 노름(도박), 목거리(목병), 코끼리</td></tr>
-   <tr><td>제20항</td><td>명사 + ‘-이’ → 원형을 밝힘</td><td>곳곳이, 낱낱이, 샅샅이, 집집이</td></tr>
-   <tr><td>제21항</td><td>명사·어간 + 자음 접미사 → 원형을 밝힘 (다만, 겹받침 중 앞 소리만 나는 일부는 소리대로: ==널찍하다·널따랗다·얄팍하다·짤막하다==)</td><td>값지다, 빛깔, 낚시, 덮개, 넋두리</td></tr>
-   <tr><td>제22항</td><td>어간 + ‘-기-, -리-, -이-, -히-, -구-, -우-, -추-, -으키-, -이키-, -애-’ → 어간을 밝힘</td><td>맡기다, 쫓기다, 울리다, 쌓이다, ==얽히다==, 굽히다, 낮추다, 일으키다, 없애다</td></tr></table>
-   <p>※ 어간이 ㄹ로 끝날 때 ‘-ㅁ’이 붙으면 ‘ㄻ’: 삶, 앎, 만듦 (‘만듬’ ✗). ‘설레임·바램’ ✗ → ==설렘·바람==.</p>`},
-  {t:'② 제23항: -이 파생 명사 — 오뚝이 vs 개구리', h:`
-   <p>‘-하다’나 ‘-거리다’가 <b>붙는</b> 어근에 ‘-이’가 붙어 명사가 된 것은 원형을 ==밝혀 적는다==.</p>
-   <p>깜짝이, 꿀꿀이, 더펄이, 배불뚝이, 삐죽이, 쌕쌕이, ==오뚝이==, 홀쭉이</p>
-   <p>‘-하다’나 ‘-거리다’가 <b>붙지 않는</b> 어근에 ‘-이’가 붙은 명사는 원형을 ==밝히지 않는다==.</p>
-   <p>==개구리, 귀뚜라미, 기러기, 깍두기, 꽹과리, 날라리, 누더기, 동그라미, 두드러기, 딱따구리, 메아리, 부스러기, 뻐꾸기==</p>
-   <p class="note">‘오뚝이’(오뚝하다 ○)는 밝혀 적고, ‘뻐꾸기·개구리’(뻐꾸하다·개구하다 ✗)는 소리 나는 대로 적어요.</p>`},
-  {t:'③ 제25·51항: 부사의 -이 / -히', h:`
-   <p>‘-하다’가 붙는 어근에 ‘-히/-이’가 붙은 부사, 부사에 ‘-이’가 붙은 부사는 원형을 ==밝혀 적는다==. ‘-하다’가 붙지 않으면 ==소리대로==.</p>
-   <table><tr><th>구분</th><th>예</th></tr>
-   <tr><td>==‘이’== 로만 나는 것</td><td>깨끗이, 따뜻이, 반듯이, 버젓이, 산뜻이(ㅅ 받침 뒤) / 가까이, 즐거이, 괴로이 (ㅂ 불규칙 어간 뒤) / 겹겹이, 번번이, 일일이, 집집이, 틈틈이 (같은 말의 반복) / 곰곰이, 더욱이, 일찍이 (부사 + 이)</td></tr>
-   <tr><td>==‘히’== 로 적는 것</td><td>극히, 급히, 딱히, 속히, 특히, 엄격히, 정확히, 열심히, 솔직히, 조용히, 가만히, 꼼꼼히</td></tr>
-   <tr><td>‘-하다’가 안 붙음 → ==소리대로==</td><td>갑자기, 반드시(꼭), 슬며시</td></tr></table>
-   <p>반듯이(반듯하다: 곧게) vs ==반드시==(꼭): ‘반드시’는 ‘반듯하다’의 본뜻에서 멀어져 소리대로 적어요.</p>`},
-  {t:'④ 제26·27항: 합성어·접두사 · 며칠', h:`
-   <ul><li><b>제26항</b> ‘-하다’나 ‘-없다’가 붙은 용언은 어근을 밝힘: 딱하다, 숱하다, 착하다, ==부질없다==, 상없다, 시름없다, 하염없다 (‘어의없다’ ✗ → ==어이없다==)</li>
-   <li><b>제27항</b> 합성어·접두사 파생어는 각각 원형을 밝힘: 꽃잎, 끝장, 물난리, 부엌일, 싫증, 옷안, 첫아들, 칼날, 팥알, 헛웃음, 홑몸, ==눈곱==, ==덮밥==, 늦잠</li>
-   <li><b>[붙임 1]</b> 어원이 분명하지 않거나 본뜻에서 멀어진 것은 밝히지 않음: ==며칠==, 골병, 골탕, 부리나케, 오라비, 업신여기다 (‘몇 일’ ✗)</li>
-   <li><b>[붙임 2]</b> ㄹ 받침이 ㄷ으로 소리 나면 ㄷ으로: ==사흗날, 삼짇날, 섣달, 숟가락, 이튿날, 반짇고리==</li>
-   <li>‘김치찌개’(찌-+접미사 -개), ‘육개장’(개장국에서 온 말)은 ‘찌게·육계장’ ✗</li></ul>`}
- ],
- tip:'<b>오뚝이 vs 뻐꾸기</b>: ‘오뚝하다’는 있으니 밝혀 적고, ‘뻐꾸하다’는 없으니 소리대로! 부사 ‘이/히’는 <b>ㅅ받침·ㅂ불규칙·반복·부사 뒤 → 이</b>, 그 밖의 대부분(한자어 어근 등) → 히.',
- traps:['‘깨끗히·일일히·곰곰히’: ==깨끗이·일일이·곰곰이==. (‘히’ ✗)','‘설레임·바램·만듬’ ✗ → ==설렘·바람·만듦==.','‘몇 일’ ✗ → ==며칠==. 어원이 분명하지 않아 소리대로.','‘덥밥’ ✗ → ==덮밥==. (덮- 의 뜻이 살아 있어 원형을 밝혀 적음)','‘떡볶기’ ✗ → ==떡볶이== (볶- + -이 명사).']},
+  async function load(api){
+    const [p, g, tt] = await Promise.all([
+      api('/rest/v1/profiles?select=user_id,name,created_at&order=created_at.asc'),
+      api('/rest/v1/progress?select=user_id,data,updated_at'),
+      api('/rest/v1/teachers?select=user_id')
+    ]);
+    if(!p.ok || !g.ok || !tt.ok) throw new Error('load');
+    const tset = {}; (tt.body||[]).forEach(x=>{ tset[x.user_id] = true; });
+    const map = {}; (g.body||[]).forEach(x=>{ map[x.user_id] = x; });
+    return (p.body||[]).filter(x=>x.user_id && !tset[x.user_id]).map(x=>({ id:x.user_id, name:x.name, created:x.created_at, row: map[x.user_id]||null }));
+  }
 
-{id:'l8', unit:'u3', title:'어미·접미사의 된소리 · ‘-던/-든’ · 구별해 적기 (제53~57항)', icon:'🧩', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:8,
- one:'‘-(으)ㄹ걸·-(으)ㄹ게’는 ==예사소리==로(의문형 ‘-(으)ㄹ까?’는 된소리), ‘-꾼·-깔·-때기·-꿈치’는 ==된소리==로. ‘-더라·-던’은 ==과거 회상==, ‘(-)든지’는 ==선택==(제56항).',
- steps:[
-  {t:'① 제53항: 예사소리로 적는 어미', h:`
-   <p><b>-(으)ㄹ걸, -(으)ㄹ게, -(으)ㄹ세, -(으)ㄹ수록, -(으)ㄹ지, -(으)ㄹ지라도, -(으)ㄹ지언정, -(으)ㄹ진대</b> → [ㄹ껄], [ㄹ께]처럼 소리 나도 ==예사소리==로 적는다.</p>
-   <p>예: 내가 ==할게==(할께 ✗), 그냥 ==갈걸==, 먹을==수록== 맛있다, 비가 올==지라도==</p>
-   <p><b>다만</b> 의문을 나타내는 어미는 ==된소리==로 적는다: <b>-(으)ㄹ까?, -(으)ㄹ꼬?, -(스)ㅂ니까?, -(으)리까?, -(으)ㄹ쏘냐?</b> (예: 갈까? 합니까?)</p>`},
-  {t:'② 제54항: 된소리로 적는 접미사', h:`
-   <table><tr><th>접미사</th><th>예</th></tr>
-   <tr><td>-꾼</td><td>나무꾼, 일꾼, 장꾼, 지게꾼, 낚시꾼, 사냥꾼 (‘나뭇군·낚시군’ ✗)</td></tr>
-   <tr><td>-깔</td><td>빛깔, 때깔, 성깔</td></tr>
-   <tr><td>-때기</td><td>귀때기, 볼때기, 판자때기</td></tr>
-   <tr><td>-꿈치</td><td>팔꿈치, 뒤꿈치 (‘뒷꿈치’ ✗)</td></tr>
-   <tr><td>-쩍다</td><td>겸연쩍다, 객쩍다</td></tr></table>`},
-  {t:'③ 제56항: -더라/-던 vs (-)든지', h:`
-   <table><tr><th></th><th>-더라, -던 (-ㄴ데)</th><th>(-)든지</th></tr>
-   <tr><td>뜻</td><td>==지난 일을 나타냄(회상)==</td><td>물건이나 일의 내용을 ==가리지 않음(선택)==</td></tr>
-   <tr><td>예</td><td>지난겨울은 몹시 춥<b>더라</b>. 깊<b>던</b> 물이 얕아졌다. 그 사람 말 잘하<b>던데</b>!</td><td>배<b>든지</b> 사과<b>든지</b> 마음대로 먹어라. 가<b>든지</b> 오<b>든지</b> 마음대로 해라.</td></tr></table>
-   <p>그래서 ‘사든지 말든지’(○), ‘사던지 말던지’(✗). 단, 막연한 의문·추측을 나타내는 ‘-(으)ㄴ지/-던지’: “얼마나 놀랐던지 몰라.”는 맞아요(회상 + 의문).</p>
-   <p><b>-대 / -데</b>: ‘-대’ = ‘-다고 해’(남에게 들은 말 전달: 그 애가 왔대), ‘-데’ = ‘-더라’(직접 겪은 일: 그 애가 참 잘하데)</p>`},
-  {t:'④ 제57항: 구별해 적는 말', h:`
-   <table><tr><th>말</th><th>뜻 · 예</th></tr>
-   <tr><td>가리키다 / ==가르치다==</td><td>방향·대상을 보이다 / 지식·기술을 알려 주다</td></tr>
-   <tr><td>거치다 / ==걷히다==</td><td>들르거나 지나다 / 구름·안개가 사라지다</td></tr>
-   <tr><td>다리다 / ==달이다==</td><td>옷을 다리다 / 약을 달이다</td></tr>
-   <tr><td>마치다 / ==맞히다==</td><td>끝내다 / 정답을 맞히다 (답을 ==맞추어== 보다는 대조)</td></tr>
-   <tr><td>부치다 / ==붙이다==</td><td>편지·전(부침개)을 부치다 / 우표를 붙이다, 불을 붙이다</td></tr>
-   <tr><td>시키다 / ==식히다==</td><td>일을 시키다 / 뜨거운 것을 식히다</td></tr>
-   <tr><td>안치다 / ==앉히다==</td><td>밥을 안치다 / 아이를 앉히다</td></tr>
-   <tr><td>이따가 / ==있다가==</td><td>조금 뒤에 / 있(다) + 다가: 집에 있다가 나갔다</td></tr>
-   <tr><td>저리다 / ==절이다==</td><td>발이 저리다 / 배추를 절이다</td></tr>
-   <tr><td>조리다 / ==졸이다==</td><td>생선을 조리다 / 마음을 졸이다, 찌개를 졸이다</td></tr>
-   <tr><td>반드시 / ==반듯이==</td><td>꼭 / 곧고 바르게</td></tr>
-   <tr><td>늘이다 / ==늘리다==</td><td>길이를 길게 하다(고무줄) / 수나 양을 많게 하다(재산)</td></tr></table>`}
- ],
- tip:'<b>“할게·갈걸 = 예사소리 / 갈까? = 된소리”</b>, <b>“-든지 = 선택(이든지 저든지)”, “-던 = 지난 일 회상(하던, 춥더라)”</b>.',
- traps:['‘할께·갈껄’ ✗ → ==할게·갈걸== (의문형 ‘갈까?’만 된소리).','‘사던지 말던지’ ✗ → ==사든지 말든지== (선택).','‘뒷꿈치·나뭇군’ ✗ → ==뒤꿈치·나무꾼==.','‘정답을 맞춰 보다’는 문제에 맞다고 ‘대조’하는 뜻, ‘정답을 맞히다’는 ==적중==시키는 뜻.','‘-던지’가 맞는 경우(회상 + 막연한 의문)와 ‘-든지’(선택)를 ==뜻으로 판단==해요.']},
+  function show(opt){
+    css();
+    let root = document.getElementById('teacher'); if(root) root.remove();
+    root = document.createElement('div'); root.id = 'teacher'; document.body.appendChild(root);
+    let students = [], sortKey = 'recent', view = null, err = '', loading = true;
+    const nL = LESSONS.length, nC = CARDS.length;
 
-/* ───────── 4. 띄어쓰기 ───────── */
-{id:'l9', unit:'u4', title:'띄어쓰기의 규칙 (제41~50항)', icon:'✂️', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:8,
- one:'==조사==는 앞말에 ==붙여== 쓰고(제41항), ==의존 명사==와 ==단위 명사==는 ==띄어== 쓴다(제42·43항). 보조 용언은 띄어 씀이 원칙이고 붙여 씀도 허용된다(제47항).',
- steps:[
-  {t:'① 제41~43항: 핵심 3대 규정', h:`
-   <table><tr><th>항</th><th>규정</th><th>예</th></tr>
-   <tr><td>제41항</td><td>==조사==는 그 앞말에 ==붙여== 쓴다</td><td>꽃이, 꽃마저, 꽃밖에, 꽃에서부터, 꽃으로만, 꽃처럼, 어디까지나, 거기도</td></tr>
-   <tr><td>제42항</td><td>==의존 명사==는 ==띄어== 쓴다</td><td>아는 <b>것</b>이 힘이다. 나도 할 <b>수</b> 있다. 아는 <b>이</b>를 만났다. 네가 뜻한 <b>바</b>를 알겠다.</td></tr>
-   <tr><td>제43항</td><td>==단위를 나타내는 명사==는 ==띄어== 쓴다</td><td>한 개, 차 한 대, 소 한 마리, 옷 한 벌, 열 살, 연필 한 자루, 신 두 켤레</td></tr></table>
-   <p><b>제43항 다만</b> 순서를 나타내는 경우나 숫자와 어울리어 쓰이는 경우에는 ==붙여 쓸 수 있다==: 제1과, 삼학년, 2대대, 80원, 10개, 7미터, 육층</p>
-   <p class="note">의존 명사는 ==관형어(꾸며 주는 말)==의 꾸밈을 받아야만 쓰일 수 있는 명사예요 (것, 바, 수, 뿐, 데, 지 …). 체언(명사·대명사·수사) 뒤에 붙으면 ==조사==!</p>`},
-  {t:'② 제44~46항: 수, 열거, 단음절', h:`
-   <ul><li><b>제44항</b> 수를 적을 적에는 ==‘만(萬)’ 단위로 띄어== 쓴다: 십이억 삼천사백오십육만 칠천팔백구십팔</li>
-   <li><b>제45항</b> 두 말을 이어 주거나 열거할 적에 쓰이는 ==겸, 대, 및, 등, 내지==는 띄어 쓴다: 국장 겸 과장, 열 내지 스물, 청군 대 백군, 책상, 걸상 등이 있다.</li>
-   <li><b>제46항</b> ==단음절==로 된 단어가 연이어 나타날 적에는 붙여 쓸 수 있다: 좀 더 큰 것 → 좀더 큰것, 이 말 저 말 → 이말 저말, 한 잎 두 잎 → 한잎 두잎</li></ul>`},
-  {t:'③ 제47항: 보조 용언', h:`
-   <p>보조 용언은 ==띄어 씀을 원칙==으로 하되, 경우에 따라 ==붙여 씀도 허용==한다.</p>
-   <p>불이 꺼져 간다 / 꺼져간다, 막아 낸다 / 막아낸다, 도와 드린다 / 도와드린다, 깨뜨려 버렸다 / 깨뜨려버렸다, 비가 올 듯하다 / 올듯하다, 할 만하다 / 할만하다</p>
-   <p><b>다만</b> 앞말에 ==조사==가 붙거나 앞말이 ==합성 동사==인 경우, 중간에 조사가 들어갈 적에는 ==붙여 쓰지 않는다==: 잘도 놀아만 나는구나! / 책을 읽어도 보고</p>`},
-  {t:'④ 제48~50항: 이름·고유 명사·전문 용어', h:`
-   <ul><li><b>제48항</b> 성과 이름은 ==붙여== 쓰고, 호칭어·관직명은 ==띄어== 쓴다: 김양수, 채영신 씨, 박동식 박사, 충무공 이순신 장군. (성과 이름을 구분할 필요가 있으면 띄어 쓸 수 있음: 남궁억/남궁 억)</li>
-   <li><b>제49항</b> 성명 이외의 고유 명사는 단어별로 띄어 씀이 원칙이나, 단위별로 띄어 쓸 수 있다: 대한 중학교 / 대한중학교</li>
-   <li><b>제50항</b> 전문 용어는 단어별로 띄어 씀이 원칙이나 붙여 쓸 수 있다: 만성 골수성 백혈병 / 만성골수성백혈병</li></ul>`}
- ],
- tip:'<b>“꾸밈 받으면 띄어(의존 명사), 체언 뒤에 바로 붙으면 붙여(조사)”</b>! 단위는 띄고, 숫자와 붙은 단위는 붙여도 OK.',
- traps:['‘할 수 있다·아는 것’의 ‘수·것’은 의존 명사라 ==띄어== 써요. (‘할수있다’ ✗)','‘한개·두켤레’ ✗ → ==한 개·두 켤레== (단위 명사는 띄어 씀).','제43항의 붙여 쓰기는 ‘허용’이에요. “숫자와 어울리면 ==붙여 쓸 수 있다==”이지 반드시 붙이라는 뜻이 아니에요.','‘이곳·그때·이때’는 사전에 한 단어로 올라 있어서 붙여 써요. (‘이 곳·그 때’ ✗)']},
-
-{id:'l10', unit:'u4', title:'헷갈리는 띄어쓰기 짝 (같이·만·뿐·대로·지·데·못)', icon:'🔍', src:'교과서 3-2 · 자습서 · 단원집중 3-2', min:8,
- one:'같은 모양이라도 ==조사(붙임)==인지 ==의존 명사(띄움)==인지 ==어미==인지에 따라 띄어쓰기가 달라진다. ‘체언 뒤 → 붙임’, ‘~ㄴ/~ㄹ 뒤 → 띄움’이 열쇠!',
- steps:[
-  {t:'① 만 · 뿐 · 대로 · 만큼', h:`
-   <table><tr><th>말</th><th>조사 (붙여 씀)</th><th>의존 명사 (띄어 씀)</th></tr>
-   <tr><td>==만==</td><td>체언 뒤 한정·강조: 공연장<b>만</b>, 너<b>만</b>, 꼿꼿이<b>만</b></td><td>앞말이 가리키는 동안·시간 경과: 삼십 분 <b>만</b>에, 오 년 <b>만</b>에</td></tr>
-   <tr><td>==뿐==</td><td>체언·부사 뒤 ‘오직 그것만’: 이것<b>뿐</b>이다, 가족에게<b>뿐</b> 아니라</td><td>‘-ㄹ/-ㄴ’ 뒤 ‘따름’: 웃을 <b>뿐</b>이다, 모두 구경만 할 <b>뿐</b></td></tr>
-   <tr><td>==대로==</td><td>체언 뒤 ‘같이’: 법<b>대로</b>, 약속<b>대로</b>, 나<b>대로</b></td><td>‘-ㄴ/-ㄹ’ 뒤 ‘~는 모양·즉시’: 아는 <b>대로</b>, 본 <b>대로</b>, 가는 <b>대로</b></td></tr>
-   <tr><td>==만큼==</td><td>체언 뒤 ‘비슷한 정도’: 나<b>만큼</b>, 막내동생<b>만큼</b></td><td>‘-ㄴ/-ㄹ’ 뒤: 먹을 <b>만큼</b> 먹어라, 노력한 <b>만큼</b></td></tr></table>`},
-  {t:'② 지 · 데 · 수 · 들', h:`
-   <table><tr><th>말</th><th>띄어 씀 (의존 명사)</th><th>붙여 씀 (어미)</th></tr>
-   <tr><td>==지==</td><td>시간의 경과: 떠난 <b>지</b> 사흘이 지났다</td><td>막연한 의문(-ㄴ지/-ㄹ지): 어디로 갔<b>는지</b> 모르겠다, 비가 올<b>지</b> 말<b>지</b></td></tr>
-   <tr><td>==데==</td><td>곳·일·경우: 공부하는 <b>데</b> 힘이 든다, 갈 <b>데</b>가 없다</td><td>연결 어미 ‘-ㄴ데’: 집은 좋<b>은데</b> 비싸다</td></tr>
-   <tr><td>==수·바·것==</td><td>할 <b>수</b> 있다, 아는 <b>바</b>가 없다, 먹을 <b>것</b></td><td>—</td></tr>
-   <tr><td>==들==</td><td>의존 명사(열거): 사과, 배 <b>들</b></td><td>접미사(복수): 사람<b>들</b>, 학생<b>들</b></td></tr></table>`},
-  {t:'③ 같이 · 안 / 못 · 못하다', h:`
-   <ul><li><b>같이</b>: ==조사(처럼)== 얼음<b>같이</b> 차갑다 → 붙임 / ==부사(함께)== 우리 <b>같이</b> 가자 → 띄움</li>
-   <li><b>안</b>(아니): 부사이므로 ==띄어== 씀: 안 먹다, 안 돼요. ‘않-’(아니하-)은 보조 용언 어간: 먹지 않는다.</li>
-   <li><b>못 하다 / 못하다</b>: ‘못’이 부정 부사 → ==못 하다(할 수 없다)== 몸이 아파 숙제를 못 하다 / 한 단어 ==못하다(능력·정도가 모자라다)== 축구를 못하다, 음식 맛이 좋지 못하다</li>
-   <li><b>이가 아파 먹지를 못 하다</b>: ‘먹는 행위를 할 수 없다’ → ‘못 하다’</li></ul>
-   <p class="note">‘못하다’ 붙여 쓰면 ‘실력이 부족하다’, 띄어 쓰면 ‘할 수 없다’: ==띄어쓰기에 따라 의미가 달라져요==. ‘못 하다’의 ‘못’을 ‘안’으로 바꾸면 ‘할 수 있지만 하지 않는다’는 ==의지 부정==이 되어 의미가 달라져요.</p>`},
-  {t:'④ 한눈에 판별하는 방법', h:`
-   <ol><li>앞말이 <b>명사·대명사·수사(체언)</b>인가? → ==조사==이므로 붙인다.</li>
-   <li>앞말이 <b>-ㄴ, -는, -ㄹ</b> 같은 관형사형 어미로 끝나는가? → ==의존 명사==이므로 띄운다.</li>
-   <li>문장 끝이나 연결에서 어미로 쓰인 <b>-ㄴ지, -ㄴ데, -ㄹ지</b>는 ==붙인다==.</li>
-   <li>단위(개·마리·벌·살·분)는 ==띄운다== (숫자와 붙은 표기는 허용).</li></ol>
-   <p>예) 삼십 분 <b>만</b>에 도착했다 (시간 경과) / 공연장<b>만</b> 가득했다 (한정)</p>`}
- ],
- tip:'앞이 <b>체언</b>이면 <b>붙임(조사)</b>, 앞이 <b>-ㄴ/-ㄹ</b>이면 <b>띄움(의존 명사)</b>! 이 한 줄로 만·뿐·대로·만큼이 해결돼요.',
- traps:['‘웃을뿐이다’ ✗ → ==웃을 뿐이다==. 반대로 ‘이것 뿐이다’ ✗ → ==이것뿐이다==.','‘아는대로·할만큼’ ✗ → ==아는 대로·할 만큼==. ‘법 대로·나 만큼’ ✗ → ==법대로·나만큼==.','‘떠난지·간지’(시간) ✗ → ==떠난 지·간 지==. 반면 ‘어디로 갔는지’는 붙여요.','‘할 수 밖에 없다’ ✗ → ==할 수밖에 없다== (밖에는 조사).']}
-];
-
-/* ===== 학습 내용 2부 (5. 오늘날의 국어생활) ===== */
-LESSONS.push(
-{id:'l11', unit:'u5', title:'간판·메뉴판·메시지 속 틀린 표기 고치기', icon:'🪧', src:'교과서 3-2 · 단원집중 3-2 · 일상 표기 사례', min:9,
- one:'생활 속 틀린 표기는 ==규정==을 하나씩 대 보면 고칠 수 있다. ‘이 말은 어떤 규정의 문제인가?’를 먼저 떠올리자.',
- steps:[
-  {t:'① 메뉴판·간판·광고 문구', h:`
-   <table><tr><th>틀린 표기</th><th>바른 표기</th><th>이유 (규정)</th></tr>
-   <tr><td>오징어덥밥</td><td>오징어 ==덮밥==</td><td>어간 ‘덮-’의 뜻이 살아 있어 원형을 밝혀 적음 (제27항)</td></tr>
-   <tr><td>김치찌게</td><td>김치==찌개==</td><td>‘찌-’+접미사 ‘-개’ (덮개·지우개와 같은 짜임)</td></tr>
-   <tr><td>육계장</td><td>==육개장==</td><td>‘개장국’에서 온 말이라 ‘개’</td></tr>
-   <tr><td>순대국</td><td>==순댓국==</td><td>순대+국 → [순대꾹], 모음 끝 + 된소리 → 사이시옷 (제30항)</td></tr>
-   <tr><td>떡볶기</td><td>==떡볶이==</td><td>어간 ‘볶-’+‘-이’ 명사 (제19항)</td></tr>
-   <tr><td>곱배기</td><td>==곱빼기==</td><td>소리대로 된소리 (표준어 ‘곱빼기’)</td></tr>
-   <tr><td>햇쌀로 만듬</td><td>==햅쌀==로 ==만듦==</td><td>‘햅쌀’(ㅂ이 덧나는 말, 제31항), ‘만들-+-ㅁ’ → ‘만듦’</td></tr>
-   <tr><td>성장율 · 합격율</td><td>성장==률== · 합격==률==</td><td>ㅇ·ㄱ 받침 뒤 ‘률’ (제11항 붙임)</td></tr>
-   <tr><td>할인률</td><td>할인==율==</td><td>ㄴ 받침 뒤 ‘율’</td></tr></table>`},
-  {t:'② 안내문·공문·약 봉투', h:`
-   <table><tr><th>틀린 표기</th><th>바른 표기</th><th>이유</th></tr>
-   <tr><td>식후 30분에 드시요</td><td>드시==오==</td><td>종결 어미는 ‘-(으)시오’</td></tr>
-   <tr><td>생각컨대</td><td>생각==건대==</td><td>ㄱ 받침 뒤에서 ‘하’가 통째로 탈락 (제40항 붙임)</td></tr>
-   <tr><td>윗층 · 윗쪽</td><td>==위층== · ==위쪽==</td><td>뒷말이 거센소리·된소리 → ‘위-’</td></tr>
-   <tr><td>갯수 · 마굿간</td><td>==개수== · ==마구간==</td><td>한자어끼리는 6개 예외만 사이시옷</td></tr>
-   <tr><td>등교길</td><td>==등굣길==</td><td>[등교낄] 된소리 → 사이시옷</td></tr>
-   <tr><td>서류를 결제해 주세요 (승인 요청)</td><td>서류를 ==결재==해 주세요</td><td>‘결재’(상관의 승인) / ‘결제’(대금 정산)</td></tr>
-   <tr><td>안됩니다</td><td>==안 됩니다==</td><td>‘안’은 부사 → 띄어 씀</td></tr></table>`},
-  {t:'③ 문자·SNS 메시지', h:`
-   <table><tr><th>틀린 표기</th><th>바른 표기</th><th>이유</th></tr>
-   <tr><td>어떻해</td><td>==어떡해==</td><td>‘어떻게 해’의 준말</td></tr>
-   <tr><td>안되요 · 되요</td><td>==안 돼요 · 돼요==</td><td>‘되어요’의 준말 = ‘돼요’</td></tr>
-   <tr><td>할께</td><td>==할게==</td><td>제53항: 예사소리로</td></tr>
-   <tr><td>몇일</td><td>==며칠==</td><td>어원이 분명하지 않아 소리대로 (제27항 붙임)</td></tr>
-   <tr><td>오랫만에</td><td>==오랜만==에</td><td>‘오래간만’의 준말</td></tr>
-   <tr><td>금새</td><td>==금세==</td><td>‘금시에’의 준말 (‘금새’는 물건의 값)</td></tr>
-   <tr><td>설레임 · 바램</td><td>==설렘 · 바람==</td><td>‘설레-+-ㅁ’, ‘바라-+-ㅁ’ (명사형 ‘-ㅁ’)</td></tr>
-   <tr><td>희안하다 · 어의없다</td><td>==희한하다 · 어이없다==</td><td>한자어 ‘희한(稀罕)’, ‘어이없다’</td></tr>
-   <tr><td>왠만하면</td><td>==웬만하면==</td><td>‘웬’(어떤)</td></tr>
-   <tr><td>뵈요</td><td>==봬요==</td><td>‘뵈어요’의 준말</td></tr>
-   <tr><td>역활</td><td>==역할==</td><td>役割 (한자 ‘割’)</td></tr>
-   <tr><td>가르켜 · 치루다 · 삼가하다</td><td>==가르쳐 · 치르다 · 삼가다==</td><td>가르치다 / 치르다 / 삼가다</td></tr>
-   <tr><td>깨끗히 · 일일히 · 곰곰히</td><td>==깨끗이 · 일일이 · 곰곰이==</td><td>이/히 구별 (제51항)</td></tr>
-   <tr><td>넓직하다 · 넓다랗다</td><td>==널찍하다 · 널따랗다==</td><td>겹받침 앞 소리만 나는 말은 소리대로 (제21항 다만)</td></tr></table>`},
-  {t:'④ 틀린 표기 점검 순서(체크리스트)', h:`
-   <ol><li><b>받침·된소리</b>: 깍두기·법석(제5항), 률/율(제11항), 사이시옷(제30항)</li>
-   <li><b>어간·어미</b>: 되/돼, 안/않, 할게, -오/-요, -든지/-던지</li>
-   <li><b>접미사</b>: -이/-히, -음/-ㅁ, 원형을 밝히는지</li>
-   <li><b>띄어쓰기</b>: 조사·의존 명사·단위</li>
-   <li><b>뜻</b>: 결재/결제, 맞히다/맞추다, 낫다/낳다</li></ol>
-   <p class="note">시험에서는 ‘밑줄 친 표기의 오류 이유’를 규정과 함께 서술하게 하므로, <b>고친 표기 + 규정 이름</b>을 짝으로 외워 두세요.</p>`}
- ],
- tip:'틀린 표기를 보면 먼저 <b>“소리(발음) → 규정 번호”</b>를 연결해 보세요. 예: [순대꾹] = 모음 끝 + 된소리 → 사이시옷 → 순댓국.',
- traps:['‘순댓국’은 ‘순대’가 모음 끝, ‘국’이 [꾹]으로 된소리가 나서 사이시옷을 써요. ‘순대국’ ✗','‘생각건대’는 ㄱ 받침 뒤에서 ‘하’가 아주 줄어든 말이에요. (격음화 ‘생각컨대’ ✗)','‘안돼요’는 붙여 쓰는 게 아니에요. ==안 돼요==.','‘만들+ㅁ’은 ‘만듦’이에요. ‘만듬’은 ✗.']},
-
-{id:'l12', unit:'u5', title:'헷갈리는 말 가려 쓰기', icon:'🎯', src:'교과서 3-2 · 단원집중 3-2 · 표준국어대사전 용례', min:8,
- one:'소리는 같거나 비슷해도 ==뜻==이 다르면 ==다르게 적는다==. 문장 속 뜻을 먼저 파악해 알맞은 말을 고르자.',
- steps:[
-  {t:'① 어미·조사가 달라지는 짝', h:`
-   <table><tr><th>말</th><th>뜻 · 쓰임</th><th>예</th></tr>
-   <tr><td>==로서 / 로써==</td><td>자격·지위·신분 / 수단·도구·재료</td><td>학생<b>으로서</b> 책임을 다한다 / 대화<b>로써</b> 해결한다</td></tr>
-   <tr><td>==안 / 않-==</td><td>‘아니’의 준말 부사 / ‘아니하-’의 준말 (보조 용언)</td><td>밥을 <b>안</b> 먹는다 / 먹지 <b>않</b>는다</td></tr>
-   <tr><td>==웬 / 왠==</td><td>‘어떠한’ / ‘왜인지’</td><td><b>웬</b>일이니? <b>왠</b>지 불안하다</td></tr>
-   <tr><td>==되 / 돼==</td><td>‘되-’ / ‘되어’의 준말</td><td>안 <b>돼</b>요, 의사가 <b>되</b>고 싶다</td></tr>
-   <tr><td>==이에요 / 예요==</td><td>받침 있는 체언 뒤 / 받침 없는 체언 뒤 (이에요의 준말)</td><td>책<b>이에요</b>, 친구<b>예요</b>, 아니<b>에요</b> (아니예요 ✗)</td></tr></table>`},
-  {t:'② 뜻으로 가르는 낱말', h:`
-   <table><tr><th>말</th><th>뜻 · 예</th></tr>
-   <tr><td>==낫다 / 낳다 / 낮다==</td><td>병이 낫다·더 낫다 / 아이를 낳다 / 높이가 낮다</td></tr>
-   <tr><td>==결재 / 결제==</td><td>상관이 안건을 검토해 승인함(서류를 결재) / 대금을 주고받아 거래를 끝맺음(카드 결제)</td></tr>
-   <tr><td>==너머 / 넘어==</td><td>산 너머(저쪽 공간) / 산을 넘어(넘다)</td></tr>
-   <tr><td>==들르다 / 들리다==</td><td>지나는 길에 잠깐 머무르다 (서점에 들러) / 소리가 들리다</td></tr>
-   <tr><td>==지그시 / 지긋이==</td><td>슬며시 누르거나 참는 모양(눈을 지그시 감다) / 나이가 지긋하다</td></tr>
-   <tr><td>==걷잡다 / 겉잡다==</td><td>진정하다(걷잡을 수 없이 번지다) / 겉으로만 대충 헤아리다(겉잡아 이틀)</td></tr>
-   <tr><td>==한참 / 한창==</td><td>시간이 꽤 지나는 동안 / 가장 활기 있는 때(한창 바쁘다)</td></tr>
-   <tr><td>==바라다 / 바래다==</td><td>소망하다(바람, 바랐다) / 색이 변하다·배웅하다(바랜 사진)</td></tr>
-   <tr><td>==다르다 / 틀리다==</td><td>서로 같지 않다 / 옳지 않다·어긋나다 (“생각이 틀리다” ✗ → 다르다)</td></tr>
-   <tr><td>==맞히다 / 맞추다==</td><td>정답을 적중시키다 / 서로 대어 맞게 하다, 답을 맞추어 보다(대조)</td></tr>
-   <tr><td>==부치다 / 붙이다==</td><td>편지·돈을 부치다, 전을 부치다 / 우표·불·별명을 붙이다</td></tr></table>`},
-  {t:'③ 바꿔 말해 보는 판별법', h:`
-   <ul><li><b>안 / 않</b>: ‘안’ 자리에 ==아니==, ‘않’ 자리에 ==아니하==를 넣어 본다. (안 먹다=아니 먹다 / 먹지 않다=먹지 아니하다)</li>
-   <li><b>되 / 돼</b>: ==하 / 해==를 넣어 본다. (안 돼요=안 해요, 되고=하고)</li>
-   <li><b>웬 / 왠</b>: ‘왠’은 ==왜인지== 로 바꿔지면 ‘왠’ (왠지=왜인지). 그 밖에는 ‘웬’ (웬일, 웬만큼, 웬걸)</li>
-   <li><b>로서 / 로써</b>: ‘자격’이면 ==로서==, ‘~을 가지고(수단)’면 ==로써==.</li>
-   <li><b>낫 / 낳 / 낮</b>: ‘나아’로 활용하면 ‘낫다(ㅅ 탈락)’, ‘낳아’는 출산.</li></ul>`}
- ],
- tip:'<b>“안 = 아니, 않 = 아니하, 되 = 하, 돼 = 해”</b>! 바꿔 말해서 말이 되면 그 글자가 정답.',
- traps:['‘왠지’만 ‘왜인지’이고, ‘웬일·웬만하면’은 ==웬==이에요.','‘생각이 틀리다’는 비표준적 쓰임이에요. 서로 같지 않을 때는 ==다르다==.','‘서점에 들려’ ✗ → ==들러== (들르다).','‘학생으로써’ ✗ → ==학생으로서== (자격).','‘정답을 맞춰 보다’는 대조, ‘정답을 맞히다’는 적중이에요.']},
-
-{id:'l14', unit:'u5', title:'올바른 국어생활의 태도', icon:'🗣️', src:'교과서 3-2 · 자습서', min:4,
- one:'공공 언어는 ==규범을 지키고 쉬운 말==로 쓰고, 통신 언어는 ==대상·상황·매체==에 맞게 가려 쓰며, 상대를 ==존중하는 언어==를 사용하는 것이 올바른 국어생활이다.',
- steps:[
-  {t:'① 올바른 국어생활의 태도', h:`
-   <ul><li><b>공공 언어</b>(공문서·간판·안내문·방송)는 많은 사람이 접하므로 ==규범을 정확히 지키고 쉬운 말==로 써야 한다.</li>
-   <li><b>우리말 다듬기(순화)</b>: 홈페이지→==누리집==, 네티즌→==누리꾼==, 리플→==댓글==, 다운로드→==내려받기==, 업로드→==올리기==</li>
-   <li><b>누리 소통망(SNS)·통신 언어</b>: 줄임말·초성·이모티콘은 친근감과 효율성이 있지만, ==대상·상황·매체==에 맞게 가려 써야 한다. 공적인 자리에서는 규범을 지킨다.</li>
-   <li>혐오·차별·비속어 표현을 쓰지 않고, 상대를 ==존중하는 언어==를 쓴다.</li></ul>
-   <p class="note">교과서·학교 필기와 표기가 다를 땐 ==선생님 필기 우선==!</p>`}
- ],
- tip:'<b>공공 언어는 정확하고 쉽게, 통신 언어는 상황에 맞게!</b> 순화어는 홈페이지→누리집, 네티즌→누리꾼.',
- traps:['통신 언어는 ‘무조건 나쁜 말’이 아니라 ==상황에 맞게== 가려 쓰라는 거예요.','‘다운로드’는 ==내려받기==, ‘업로드’는 ==올리기==예요. (짝이 바뀌기 쉬워요)']}
-);
-
-/* ===== 문제 데이터 1부 (l1~l7) ===== */
-const QS = [];
-function _mb32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const _R = _mb32(20261214);
-let _pq = [];
-function _np(){ if(!_pq.length){ const b=[0,1,2,3,4]; for(let i=4;i>0;i--){ const j=Math.floor(_R()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } _pq=b; } return _pq.shift(); }
-function _id(){ return 'q'+(QS.length+1); }
-/* 5지선다(정답 위치 자동 분산) */
-function MC(l, stem, ans, wr, exp, o){ const p=_np(); const ch=wr.slice(); ch.splice(p,0,ans); QS.push(Object.assign({id:_id(), l, t:'mc', stem, ch, a:p, exp}, o||{})); }
-/* 5지선다(선택지 순서 고정, ans는 1~5) */
-function MCF(l, stem, ch, ans, exp, o){ QS.push(Object.assign({id:_id(), l, t:'mc', stem, ch, a:ans-1, exp}, o||{})); }
-function OX(l, stem, ans, exp, o){ QS.push(Object.assign({id:_id(), l, t:'ox', stem, ch:['O (맞다)','X (틀리다)'], a:ans?0:1, exp}, o||{})); }
-/* 둘 중 바른 것 고르기 */
-function TW(l, stem, right, wrong, exp, o){ const f=_R()<0.5; QS.push(Object.assign({id:_id(), l, t:'tw', stem, ch:f?[right,wrong]:[wrong,right], a:f?0:1, exp}, o||{})); }
-/* 고쳐 쓰기(입력) */
-function FX(l, stem, ans, exp, o){ QS.push(Object.assign({id:_id(), l, t:'fx', stem, ans:Array.isArray(ans)?ans:[ans], exp}, o||{})); }
-
-/* ── l1 한글 맞춤법의 원리 ── */
-MC('l1','한글 맞춤법 <b>제1항</b>에 대한 설명으로 가장 적절한 것은?',
- '표준어를 소리대로 적되, 어법에 맞도록 함을 원칙으로 한다.',
- ['표준어와 방언을 모두 소리대로 적는 것을 원칙으로 한다.','어법에 맞도록 적되, 소리는 고려하지 않는 것을 원칙으로 한다.','소리대로 적는 것만을 유일한 원칙으로 삼는다.','띄어쓰기를 허용하지 않고 모든 단어를 붙여 쓰는 것을 원칙으로 한다.'],
- '제1항은 “표준어를 소리대로 적되, 어법에 맞도록 함”이에요. 소리대로(표음주의)와 어법에 맞도록(표의주의)을 함께 고려해요.');
-OX('l1','‘같다[갇따]·같은[가튼]·같이[가치]’를 모두 ‘같-’으로 통일해 적는 것은 어법에 맞도록 적는 원칙(표의주의)이 반영된 것이다.',true,
- '소리는 달라도 같은 형태소 ‘같-’임이 드러나도록 본 모양을 밝혀 적은 거예요.');
-OX('l1','조사는 단어가 아니기 때문에 앞말에 붙여 쓴다.',false,
- '조사는 <b>단어</b>예요. 다만 홀로 쓰일 수 없어서(자립성이 없어서) 앞말에 붙여 써요.',{trap:'“단어가 아니라서 붙인다” ✗ → “단어지만 자립성이 없어서 붙인다” ○'});
-OX('l1','한글 맞춤법에서 ‘어법에 맞도록 한다’는 것은 소리 나는 대로 적는 표음주의를 뜻한다.',false,
- '‘어법에 맞도록’은 형태소의 본 모양을 밝혀 적는 <b>표의주의</b>이고, ‘소리대로 적되’가 표음주의예요.');
-MC('l1','‘나물좀다오’를 ‘나∨물∨좀∨다오’로 띄어 쓸 때 얻을 수 있는 효과로 가장 적절한 것은?',
- '문장의 의미를 이해하기 쉬워진다.',
- ['소리가 달라져서 발음이 정확해진다.','단어의 본 모양을 밝혀 적게 된다.','글자 수가 줄어 읽는 시간이 짧아진다.','표음주의가 더 철저히 지켜지게 된다.'],
- '띄어쓰기의 필요성은 <b>의미를 이해하기 쉽게</b> 하는 데 있어요.');
-MCF('l1','<보기>를 바탕으로 한 설명으로 가장 적절한 것은?',
- ['‘구름’은 형태를 밝혀 적은 것이므로 ㉡을 따른 것이다.','‘꽃이[꼬치]’를 ‘꽃이’로 적는 것은 ㉡을 따른 것이다.','‘꽃이[꼬치]’를 ‘꼬치’로 적으면 ㉡에 맞는 표기가 된다.','㉠은 표의주의를, ㉡은 표음주의를 가리킨다.','‘같이[가치]’를 ‘같이’로 적는 것은 ㉠에 따라 소리대로 적은 것이다.'],2,
- '‘꽃이’는 [꼬치]로 소리 나지만 ‘꽃’이라는 형태소를 밝혀 적었으므로 ㉡(어법에 맞도록)을 따른 거예요.',
- {bo:'한글 맞춤법 제1항\n한글 맞춤법은 표준어를 ㉠소리대로 적되, ㉡어법에 맞도록 함을 원칙으로 한다.'});
-TW('l1','‘얽히고설키다’의 바른 표기는?','얽히고설키다','얽히고섥히다','‘얽히다’는 ‘얽-’의 본 모양을 밝혀 적고, ‘설키다’는 밝혀 적을 본 모양이 따로 없어 소리대로 적어요(표준 표기: 얽히고설키다).');
-OX('l1','한글 맞춤법은 표준어를 한글로 표기할 때 지켜야 할 원칙과 기준을 제시하여, 표기의 혼란으로 인한 의사소통의 어려움을 줄이기 위한 것이다.',true,
- '맞춤법이 필요한 까닭이 바로 이것이에요.');
-
-/* ── l2 된소리·겹쳐 나는 소리 ── */
-MC('l2','한글 맞춤법 <b>제5항</b>에 따른 표기로 가장 적절한 것은?',
- '‘산뜻하다’는 ‘ㄴ’ 받침 뒤에서 나는 된소리이므로 된소리로 적는다.',
- ['‘깍두기’는 [깍뚜기]로 소리 나므로 ‘깍뚜기’로 적는다.','‘법석’은 [법썩]으로 소리 나므로 ‘법썩’으로 적는다.','‘소쩍새’는 두 모음 사이에서 나는 된소리이므로 ‘소적새’로 적는다.','‘잔뜩’은 ‘ㄴ’ 받침 뒤에서 나는 된소리이지만 ‘잔득’으로 적는다.'],
- 'ㄴ·ㄹ·ㅁ·ㅇ 받침 뒤와 두 모음 사이의 된소리는 된소리로 적고, ㄱ·ㅂ 받침 뒤의 된소리는 겹치지 않으면 적지 않아요.');
-TW('l2','바른 표기는?','깍두기','깍뚜기','ㄱ 받침 뒤에서 나는 된소리는 같은 음절·비슷한 음절이 겹치지 않으면 된소리로 적지 않아요.');
-TW('l2','바른 표기는?','싹둑','싹뚝','‘싹둑’은 ㄱ 받침 뒤의 된소리라서 된소리로 적지 않아요.');
-TW('l2','바른 표기는?','잔뜩','잔득','ㄴ 받침 뒤에서 나는 된소리는 소리 나는 대로 적어요.');
-TW('l2','바른 표기는?','쓱싹쓱싹','쓱삭쓱삭','한 단어 안에서 같은·비슷한 음절이 겹쳐 나는 부분은 같은 글자로 적어요(제13항).');
-MC('l2','‘ㄱ, ㅂ’ 받침 뒤에서 된소리가 나지만, <b>겹쳐 나는 경우</b>이므로 된소리로 적는 것은?',
- '짭짤하다',['깍두기','법석','국수','갑자기'],
- '짭짤하다(ㅂ 뒤 ‘짤’이 ‘짭’과 비슷한 음절 겹침)는 된소리로 적고, 깍두기·법석·국수·갑자기는 된소리로 적지 않아요.');
-MC('l2','표기가 <b>모두 바른</b> 것은?',
- '산뜻하다 · 깍두기 · 쓱싹쓱싹',['잔득 · 오빠 · 몹시','법석 · 싹뚝 · 소쩍새','국쑤 · 으뜸 · 기쁘다','해쓱하다 · 갑짜기 · 딱지'],
- '잔득→잔뜩, 싹뚝→싹둑, 국쑤→국수, 갑짜기→갑자기로 고쳐야 해요.');
-OX('l2','‘문고리[문꼬리]’, ‘손재주[손째주]’는 한 단어 안에서 뚜렷한 까닭 없이 나는 된소리이므로 제5항에 따라 된소리로 적는다.',false,
- '합성어의 사잇소리 현상으로 <b>까닭이 있는</b> 된소리라서 제5항의 대상이 아니에요. ‘문고리·손재주’로 적어요.');
-OX('l2','된소리되기는 표기에 반영하지 않으므로 ‘법석’은 [법썩]으로 소리 나도 ‘법석’으로 적는다.',true,
- '음운 변동(된소리되기)은 표기에 반영하지 않아요.');
-MCF('l2','<보기>의 ⓐ~ⓔ에 대한 적용으로 적절하지 <b>않은</b> 것은?',
- ['‘이따금’은 ⓑ에 해당하여 된소리로 적는다.','‘훨씬’은 ⓒ에 해당하여 된소리로 적는다.','‘법석’은 ⓓ에 해당하여 된소리로 적지 않는다.','‘짭짤하다’는 ⓔ에 해당하여 된소리로 적는다.','‘강줄기[강쭐기]’는 ⓒ에 해당하여 된소리로 적는다.'],5,
- '‘강줄기’는 합성어의 사잇소리 현상으로 된소리가 나므로 ‘뚜렷한 까닭 없이 나는 된소리’(ⓐ)가 아니에요. ⓒ에 해당하지 않아요.',
- {bo:'제5항 ⓐ한 단어 안에서 뚜렷한 까닭 없이 나는 된소리는 다음 음절의 첫소리를 된소리로 적는다.\n  ⓑ두 모음 사이에서 나는 된소리\n  ⓒ‘ㄴ, ㄹ, ㅁ, ㅇ’ 받침 뒤에서 나는 된소리\n다만, ⓓ‘ㄱ, ㅂ’ 받침 뒤에서 나는 된소리는, ⓔ같은 음절이나 비슷한 음절이 겹쳐 나는 경우가 아니면 된소리로 적지 아니한다.'});
-MC('l2','표기가 <b>모두 바른</b> 것은?','산뜻하다 · 갑자기 · 깍두기',['산듯하다 · 갑자기 · 깍두기','산뜻하다 · 갑짜기 · 깍두기','산뜻하다 · 갑자기 · 깍뚜기','산듯하다 · 갑짜기 · 깍뚜기'],'ㄴ 받침 뒤 된소리는 적고(산뜻하다), ㄱ·ㅂ 받침 뒤 된소리는 겹치지 않으면 적지 않아요(깍두기·갑자기).');
-MC('l2','표기가 <b>모두 바른</b> 것은?','싹둑 · 잔뜩 · 몹시',['싹뚝 · 잔뜩 · 몹시','싹둑 · 잔득 · 몹시','싹둑 · 잔뜩 · 몹씨','싹뚝 · 잔득 · 몹씨'],'싹둑·몹시는 ㄱ·ㅂ 받침 뒤라 된소리로 적지 않고, 잔뜩은 ㄴ 받침 뒤라 된소리로 적어요.');
-
-/* ── l3 구개음화·ㅅ 받침·ㅖ·ㅢ ── */
-MC('l3','표기가 <b>모두 바른</b> 것은?',
- '굳이 · 미닫이 · 해돋이',['구지 · 미닫이 · 해돋이','굳이 · 미다지 · 해돋이','굳이 · 미닫이 · 해도지','구지 · 미다지 · 해도지'],
- '제6항: ㄷ·ㅌ 받침 뒤에 ‘-이(-)’가 오면 [지·치]로 소리 나도 ㄷ·ㅌ으로 적어요.');
-TW('l3','바른 표기는?','웃어른','윗어른','위아래의 구분이 없는 말은 ‘웃-’을 써요(웃어른, 웃돈).');
-MC('l3','‘ㄷ’으로 적을 근거가 없어 ‘ㅅ’ 받침으로 적는 말이 <b>아닌</b> 것은?',
- '믿음',['웃어른','돗자리','엇셈','핫옷'],
- '‘믿음’은 어간 ‘믿-’이 [미더]처럼 모음 앞에서 ㄷ으로 나는 근거가 있어 ㄷ으로 적어요.');
-TW('l3','바른 표기는?','휴게실','휴계실','‘게시판·휴게실·게송’은 본음대로 ‘게’로 적는 예외예요.');
-MC('l3','제8항(‘계, 례, 몌, 폐, 혜’의 ‘ㅖ’)에 대한 설명으로 적절한 것은?',
- '‘사례(謝禮)’처럼 ‘ㅔ’로 소리 나더라도 ‘ㅖ’로 적는다.',
- ['‘게시판’은 ‘계시판’으로 적어야 한다.','‘혜택’은 소리 나는 대로 ‘헤택’으로 적는다.','‘휴게실’은 ‘휴계실’로 적어야 한다.','‘폐품’은 소리 나는 대로 ‘페품’으로 적는다.'],
- '‘게시판·휴게실·게송’만 본음 ‘게’로 적고, 나머지 ‘계·례·몌·폐·혜’는 ‘ㅖ’로 적어요.');
-TW('l3','바른 표기는?','무늬','무니','‘ㅢ’는 ‘ㅣ’로 소리 나더라도 ‘ㅢ’로 적어요(제9항).');
-OX('l3','‘희망’, ‘띄어쓰기’, ‘닁큼’의 ‘ㅢ’는 ‘ㅣ’로 소리 나는 경우가 있더라도 ‘ㅢ’로 적는다.',true,'‘ㅢ’는 ‘ㅣ’로 소리 나더라도 ‘ㅢ’로 적는다는 제9항 규정이에요(희망, 띄어쓰기, 닁큼).');
-OX('l3','‘같이’는 [가치]로 소리 나므로 소리대로 ‘가치’로 적는다.',false,'‘같-’의 형태를 밝혀 ‘같이’로 적어요. ‘가치’는 ‘價値’ 같은 다른 단어예요.');
-MC('l3','밑줄 친 말의 표기가 <b>바른</b> 것은?','친구와 <u>같이</u> 놀이공원에 갔다.',['아침 일찍 일어나 <u>해도지</u>를 보았다.','그렇게까지 할 필요는 <u>구지</u> 없다.','할머니가 <u>미다지</u>를 열고 나오셨다.','방이 생각보다 <u>널직하다</u>.'],'제6항: ㄷ·ㅌ 받침 뒤에 ‘-이’가 오면 [지·치]로 소리 나도 ㄷ·ㅌ으로 적어요(같이, 굳이, 해돋이, 미닫이). ‘널찍하다’는 겹받침 소리대로 적는 말이에요.');
-
-/* ── l4 두음 법칙 ── */
-MC('l4','‘렬·률’ 표기가 <b>모두 바른</b> 것은?',
- '나열 · 비율 · 합격률',['나렬 · 비율 · 합격률','나열 · 비률 · 합격률','나열 · 비율 · 합격율','나렬 · 비률 · 합격율'],
- '모음·ㄴ 받침 뒤는 열·율(나열, 비율), 그 밖의 받침 뒤는 렬·률(합격률)이에요.');
-MCF('l4','<보기>의 규정을 적용할 때, 밑줄 친 표기가 <b>바른</b> 것은?',
- ['나는 글을 쓰기 전에 떠오른 생각을 나렬했다.','선생님은 시 속에서 운률을 느껴 보라고 말씀하셨다.','교수님은 출석률을 성적에 반영하겠다고 공지하셨다.','동생은 어떻게 하면 능율을 올릴 수 있을지 고민했다.','나랑 친구는 서로 자전거를 먼저 타겠다고 치렬하게 경쟁했다.'],3,
- '출석(ㄱ 받침)→출석률(○). 나열·운율·능률·치열이 바른 표기예요.',
- {bo:'‘렬, 률’은 모음이나 ‘ㄴ’ 받침 뒤에서는 ‘열, 율’로, 그 밖의 받침 뒤에서는 ‘렬, 률’로 적는다.'});
-TW('l4','바른 표기는?','연이율','년이율','‘연이율(年利率)’은 접두사처럼 쓰이는 한자 뒤의 합성어라 두음 법칙을 적용해요.');
-TW('l4','바른 표기는?','노동','로동','단어 첫머리의 ‘로’는 두음 법칙에 따라 ‘노’로 적어요.');
-OX('l4','‘근로(勤勞)’의 ‘로’는 단어의 첫머리가 아니므로 두음 법칙이 적용되지 않은 표기이다.',true,'첫머리 이외는 본음대로 적어요.');
-MC('l4','단어의 첫머리가 아니어서 두음 법칙이 <b>적용되지 않은</b> 표기는?',
- '쾌락',['여자','양심','노인','내일'],
- '‘쾌락(快樂)’의 ‘락’은 첫머리가 아니라 본음 그대로예요. 나머지는 첫머리에 두음 법칙이 적용된 표기예요.');
-MC('l4','단어 첫머리가 아니어도 <b>두음 법칙이 적용된</b> 표기는?',
- '역이용(逆利用)',['쾌락(快樂)','거래(去來)','남녀(男女)','당뇨(糖尿)'],
- '접두사처럼 쓰이는 한자(逆, 年 등) 뒤의 말은 ‘ㄴ·ㄹ’ 소리가 나더라도 두음 법칙을 적용해요(역이용, 연이율).');
-TW('l4','고유어 뒤에 결합한 한자어의 바른 표기는?','구름양','구름량','고유어나 외래어 뒤에서는 두음 법칙을 적용해요(구름양, 어린이난). 한자어 뒤는 본음(강수량, 가정란).');
-TW('l4','한자어 뒤에 결합한 말의 바른 표기는?','강수량','강수양','한자어 뒤에서는 본음대로 적어요.');
-OX('l4','‘몇 년’, ‘그럴 리가 없다’의 ‘년·리’는 의존 명사이므로 두음 법칙을 적용하지 않고 본음대로 적는다.',true,'의존 명사 ‘년·냥·리’는 본음대로 적어요.');
-MCF('l4','다음 빈칸에 ‘률/율’이 순서대로 바르게 들어간 것은? (㉠ 실패( ) ㉡ 성공( ) ㉢ 백분( ) ㉣ 명중( ))',
- ['률 – 률 – 율 – 률','율 – 률 – 율 – 률','율 – 율 – 율 – 률','율 – 률 – 률 – 률','율 – 률 – 율 – 율'],2,
- '실패(모음 뒤)→율, 성공(ㅇ)→률, 백분(ㄴ)→율, 명중(ㅇ)→률.');
-MC('l4','밑줄 친 말의 표기가 <b>옳지 않은</b> 것은?','올해는 <u>출산률</u>이 크게 떨어졌다.',['그 타자는 <u>타율</u>이 매우 높다.','이번 시험의 <u>합격률</u>은 60%이다.','은행의 <u>이자율</u>이 내렸다.','이 일의 <u>성공률</u>은 높지 않다.'],'‘출산’은 ㄴ 받침이므로 ‘출산율’로 적어요. ㄴ이 아닌 받침(합격, 성공) 뒤에서는 ‘률’, 모음·ㄴ 받침 뒤에서는 ‘율’이에요.');
-MC('l4','밑줄 친 말의 표기가 <b>바른</b> 것은?','<u>역사</u> 시간에 조선 시대를 배웠다.',['우리는 <u>래일</u> 학교 앞에서 만나기로 했다.','그는 <u>량심</u>에 따라 행동했다.','<u>로인</u>을 공경하는 마음을 갖자.','이곳은 <u>륙지</u>에서 가장 가까운 섬이다.'],'단어 첫머리의 ‘ㄹ’은 두음 법칙에 따라 ‘역사·내일·양심·노인·육지’로 적어요.');
-
-/* ── l5 사이시옷 ── */
-MCF('l5','<보기>의 조건을 고려할 때, 사이시옷을 붙여 적어야 하는 것은?',
- ['솜 + 이불','해 + 님','個 + 數 (한자어)','피자 + 집','비 + 물'],5,
- '비+물은 고유어 합성어, 앞말이 모음으로 끝나고 [빈물]로 ㄴ이 덧나므로 ‘빗물’이에요. 솜이불은 앞말 받침, 해님은 파생어, 개수는 한자어끼리(6개 예외 아님), 피자집은 외래어예요.',
- {bo:'사이시옷은 ①합성어이면서 ②순우리말이 포함되고 ③앞말이 모음으로 끝나며 ④사잇소리 현상(된소리, ㄴ 덧남, ㄴㄴ 덧남)이 있을 때 적는다.'});
-MC('l5','두 음절 한자어 중 사이시옷을 쓰는 것은?',
- '횟수(回數)',['개수(個數)','대가(代價)','초점(焦點)','치과(齒科)'],
- '곳간·셋방·숫자·찻간·툇간·횟수 6개만 사이시옷을 써요.');
-TW('l5','바른 표기는?','등굣길','등교길','등교+길 → [등교낄] 된소리 → 사이시옷을 적어요.');
-TW('l5','바른 표기는?','해님','햇님','‘-님’은 접미사라서 합성어가 아니에요. 사이시옷을 쓰지 않아요.');
-TW('l5','바른 표기는?','위층','윗층','뒷말이 거센소리·된소리이면 ‘윗-’이 아니라 ‘위-’를 써요.');
-TW('l5','바른 표기는?','마구간','마굿간','한자어끼리의 합성어는 6개 예외 외에는 사이시옷을 쓰지 않아요.');
-TW('l5','바른 표기는?','피자집','피잣집','외래어가 포함된 말에는 사이시옷을 쓰지 않아요.');
-TW('l5','바른 표기는?','순댓국','순대국','순대+국 → [순대꾹] 된소리 → 사이시옷을 적어요.');
-OX('l5','‘솜이불’은 [솜ː니불]로 ‘ㄴ’이 덧나지만 앞말에 받침이 있어서 사이시옷을 쓰지 않는다.',true,'앞말에 받침이 있는 경우의 ㄴ 덧남은 ‘ㄴ 첨가’라 하고 표기에 반영하지 않아요.');
-OX('l5','‘고깃국’은 한자어끼리 결합한 말이므로 사이시옷을 쓸 수 없다.',false,'‘고기’는 고유어이므로 고유어+고유어 합성어예요. [고기꾹]으로 된소리가 나서 사이시옷을 써요.');
-OX('l5','사이시옷은 합성어뿐 아니라 접미사가 붙은 파생어에서도 적는다.',false,'파생어에는 쓰지 않아요(해님, 나무꾼).');
-MCF('l5','<보기>를 바탕으로 한 설명으로 적절하지 <b>않은</b> 것은?',
- ['㉠은 모음 앞에서 ‘ㄴㄴ’ 소리가 덧나므로 ‘나뭇잎’으로 적는다.','㉡은 ‘ㅁ’ 앞에서 ‘ㄴ’ 소리가 덧나므로 ‘콧물’로 적는다.','㉢은 ‘ㅁ’ 앞에서 ‘ㄴ’ 소리가 덧나므로 ‘아랫마을’로 적는다.','㉣은 ‘ㄴ’ 소리가 덧나므로 사이시옷을 받쳐 ‘햇님’으로 적는다.','㉤은 모음 앞에서 ‘ㄴㄴ’ 소리가 덧나므로 ‘예삿일’로 적는다.'],4,
- '‘해님’의 ‘-님’은 접미사이므로 합성어가 아니에요. ‘햇님’이 아니라 ‘해님’이에요.',
- {bo:'㉠ 나무 + 잎    ㉡ 코 + 물    ㉢ 아래 + 마을    ㉣ 해 + -님    ㉤ 예사 + 일'});
-MC('l5','사이시옷 표기 조건을 <b>모두</b> 만족하는 말만 짝지은 것은?',
- '찻집 · 훗날 · 가욋일',['찻집 · 개수 · 훗날','솜이불 · 훗날 · 가욋일','찻집 · 훗날 · 해님','대가 · 훗날 · 가욋일'],
- '개수·대가(한자어끼리), 솜이불(앞말 받침), 해님(파생어)은 사이시옷을 쓰지 않아요.');
-MC('l5','사잇소리 현상의 종류를 바르게 짝지은 것은?',
- '냇가 – 된소리 / 빗물 – ㄴ 덧남 / 깻잎 – ㄴㄴ 덧남',
- ['냇가 – ㄴ 덧남 / 빗물 – 된소리 / 깻잎 – ㄴㄴ 덧남','냇가 – 된소리 / 빗물 – ㄴㄴ 덧남 / 깻잎 – ㄴ 덧남','냇가 – ㄴ 덧남 / 빗물 – ㄴㄴ 덧남 / 깻잎 – 된소리','냇가 – ㄴㄴ 덧남 / 빗물 – 된소리 / 깻잎 – ㄴ 덧남'],
- '냇가[내ː까], 빗물[빈물], 깻잎[깬닙].');
-OX('l5','‘위쪽’, ‘위층’은 뒷말의 첫소리가 된소리·거센소리이므로 ‘윗-’이 아니라 ‘위-’를 쓴다.',true,'뒷말이 된소리·거센소리일 때는 ‘윗-’이 아니라 ‘위-’를 써요(윗쪽·윗층 ✗ → 위쪽·위층).');
-MC('l5','사이시옷 표기가 <b>모두 바른</b> 것은?','개수 · 횟수 · 하굣길',['갯수 · 횟수 · 하굣길','개수 · 횟수 · 하교길','갯수 · 횟수 · 하교길','개수 · 횟수 · 하굣낄'],'‘개수(個數)’는 한자어끼리의 합성어이고 예외 6개에 없어 사이시옷이 없어요. ‘횟수’는 예외 6개 중 하나, ‘하굣길’은 [하교낄] 된소리라 ㅅ을 적어요.');
-MC('l5','밑줄 친 말의 사이시옷 표기가 <b>옳지 않은</b> 것은?','오늘 학교에서 <u>인삿말</u>을 준비했다.',['아이들이 <u>냇가</u>에서 물놀이를 한다.','저녁에 <u>고깃집</u>에서 모였다.','시험을 본 <u>횟수</u>를 센다.','그는 <u>부잣집</u>에서 태어났다.'],'‘인사말’은 [인사말]로 된소리나 ㄴ 소리가 덧나지 않으므로 사이시옷을 쓰지 않아요. 냇가(된소리), 고깃집(된소리), 횟수(예외 6개), 부잣집(된소리)은 사이시옷을 적어요.');
-
-/* ── l6 어간과 어미·준말 ── */
-TW('l6','바른 표기는?','안 돼요','안 되요','‘되어요’의 준말은 ‘돼요’예요. ‘되’ 자리에 ‘하’를 넣어 어색하면(안 하요 ✗) ‘돼’를 써요.');
-TW('l6','바른 표기는?','드시오','드시요','종결 어미는 ‘-(으)시오’로 적어요.');
-TW('l6','바른 표기는?','생각건대','생각컨대','‘생각하다’처럼 ㄱ 받침 뒤에서는 ‘하’가 통째로 줄어요.');
-TW('l6','바른 표기는?','내일 봬요','내일 뵈요','‘뵈어요’의 준말이 ‘봬요’예요.');
-MC('l6','어간의 끝 ‘ㅅ’이 줄어드는 활용에 해당하지 <b>않는</b> 것은?',
- '웃다 → 웃어',['짓다 → 지어','잇다 → 이어','낫다 → 나아','긋다 → 그어'],
- '‘웃다’는 규칙 활용(웃어)이에요. 짓다·잇다·낫다·긋다는 ㅅ 탈락 불규칙이에요.');
-MC('l6','어간 끝의 ‘ㅂ’이 ‘ㅜ’로 바뀌는 활용이 <b>아닌</b> 것은?',
- '입다 → 입어',['쉽다 → 쉬워','가깝다 → 가까워','괴롭다 → 괴로워','그립다 → 그리워'],
- '‘입다’는 규칙 활용이에요.');
-MC('l6','다음 중 표기가 <b>바른</b> 문장은?',
- '이제 그만 집에 가도 돼요.',['그는 훌륭한 의사가 돼고 싶어 한다.','그렇게 하면 않 돼요.','선생님을 내일 뵈요.','여기 앉아서 이것 좀 바 주세요.'],
- '되고(→ 하고), 안 돼요(→ 안 해요), 봬요(뵈어요), 봐(보아)로 고쳐요.');
-MC('l6','준말 표기가 <b>모두 바른</b> 것은?',
- '간편케 · 생각건대 · 다정타',['간편케 · 생각컨대 · 다정타','간편게 · 생각건대 · 다정타','간편케 · 생각건대 · 다정다','간편케 · 생각컨대 · 다정다'],
- '울림소리 뒤 ‘하’는 ‘ㅏ’만 줄어 거센소리(간편케, 다정타), ㄱ·ㅂ·ㅅ 뒤는 ‘하’가 통째로 탈락(생각건대).');
-OX('l6','‘그렇지 않은’을 줄여 쓰면 ‘그렇찮은’이다.',false,'‘그렇잖은’이 맞아요. (‘-하지 않-’이 줄면 ‘-찮-’: 만만찮다)');
-OX('l6','‘넘어지다·들어가다’는 앞말의 본뜻이 유지되므로 원형을 밝혀 적는다.',true,'본뜻에서 멀어진 ‘드러나다·사라지다·쓰러지다’는 밝히지 않아요.');
-OX('l6','‘사라지다’는 앞말의 본뜻이 유지되고 있으므로 원형을 밝혀 적는다.',false,'‘사라지다’는 본뜻에서 멀어진 말(드러나다·쓰러지다와 같은 유형)이라 원형을 밝히지 않고 소리대로 적어요.');
-MC('l6','‘푸르다’에 어미 ‘-어’가 결합한 활용형으로 바른 것은?','푸르러',['푸르어','푸러','푸르라','푸뤄'],'‘르’ 뒤의 ‘-어’가 ‘-러’로 바뀌는 활용이에요(푸르러, 이르러).');
-MC('l6','‘돕다’에 어미 ‘-아’가 결합한 활용형으로 바른 것은?','도와',['돕아','도아','돕와','도워'],'어간 끝 ㅂ이 ㅜ로 바뀌어 ‘도와’예요.');
-MC('l6','‘담그다’에 어미 ‘-아’가 결합한 활용형으로 바른 것은?','담가',['담궈','담거','담그아','담갸'],'어간 끝 ‘ㅡ’가 줄어요(담가, 담갔다). ‘담궈’는 흔한 오류예요.');
-
-/* ── l7 접미사·합성어 ── */
-TW('l7','바른 표기는?','만듦','만듬','어간 ‘만들-’ + ‘-ㅁ’ → ‘ㄻ’ 받침: 만듦.');
-TW('l7','바른 표기는?','설렘','설레임','어간 ‘설레-’ + 명사형 ‘-ㅁ’ → 설렘.');
-TW('l7','‘내 ( )은 네가 건강한 것이다.’의 ( )에 알맞은 표기는? (희망의 뜻)','바람','바램','‘바라다’의 명사형은 ‘바람’이에요. ‘바램’ ✗ (‘바래다’는 색이 변하다).');
-MC('l7','‘-하다’나 ‘-거리다’가 붙는 어근에 ‘-이’가 붙어 명사가 되어 <b>원형을 밝혀 적는</b> 것은?',
- '오뚝이',['개구리','뻐꾸기','기러기','깍두기'],
- '‘오뚝하다’가 있어 원형을 밝혀 적어요. 개구리·뻐꾸기·기러기·깍두기는 ‘-하다·-거리다’가 붙지 않아 소리 나는 대로 적어요.');
-MC('l7','표기가 <b>모두 바른</b> 것은?',
- '오뚝이 · 뻐꾸기 · 개구리',['오뚜기 · 뻐꾸기 · 개구리','오뚝이 · 뻐꾹이 · 개구리','오뚝이 · 뻐꾸기 · 개굴이','오뚜기 · 뻐꾹이 · 개굴이'],
- '오뚝이(원형 밝힘), 뻐꾸기·개구리(소리대로).');
-TW('l7','바른 표기는?','깨끗이','깨끗히','ㅅ 받침 뒤 부사 접미사는 ‘-이’예요.');
-TW('l7','바른 표기는?','일일이','일일히','같은 말이 반복된 명사 뒤에서는 ‘-이’예요(겹겹이, 집집이).');
-TW('l7','바른 표기는?','곰곰이','곰곰히','부사 뒤에 붙는 ‘-이’예요(곰곰이, 더욱이, 일찍이).');
-TW('l7','바른 표기는?','꾸준히','꾸준이','‘-하다’가 붙는 어근 중 ‘-히’로 적는 부사예요(꾸준히, 열심히, 특히).');
-TW('l7','바른 표기는?','며칠','몇일','어원이 분명하지 않아 소리대로 ‘며칠’로 적어요.');
-TW('l7','바른 표기는?','덮밥','덥밥','‘덮-’의 뜻이 살아 있어 원형을 밝혀 적어요.');
-TW('l7','바른 표기는?','김치찌개','김치찌게','‘찌-’에 접미사 ‘-개’가 붙은 말이에요(덮개·지우개).');
-TW('l7','바른 표기는?','육개장','육계장','‘개장국’에서 온 말이라 ‘개’를 써요.');
-OX('l7','‘반드시’(꼭)는 ‘반듯하다’의 본뜻이 유지되므로 ‘반듯이’로 적는다.',false,'‘반드시’는 본뜻에서 멀어져 소리대로 적어요. 반듯이는 ‘곧고 바르게’의 뜻.');
-MC('l7','‘-하다’나 ‘-거리다’가 붙는 어근에 ‘-이’가 붙은 명사로서 <b>원형을 밝혀 적지 않는</b> 것은?',
- '누더기',['홀쭉이','삐죽이','배불뚝이','꿀꿀이'],
- '‘누더기’는 ‘-하다·-거리다’가 붙지 않는 어근이라 소리대로 적어요.');
-MC('l7','밑줄 친 부사의 표기가 바른 것은?',
- '그는 <u>열심히</u> 공부했다.',['그는 <u>깨끗히</u> 방을 치웠다.','그들은 <u>집집히</u> 방문했다.','우리는 <u>번번히</u> 만났다.','그는 <u>곰곰히</u> 생각했다.'],
- '깨끗이, 집집이, 번번이, 곰곰이로 고쳐야 해요.');
-MC('l7','표기가 <b>모두 바른</b> 것은?','떡볶이 · 어이없다 · 설렘',['떡볶기 · 어이없다 · 설렘','떡볶이 · 어의없다 · 설렘','떡볶이 · 어이없다 · 설레임','떡볶기 · 어의없다 · 설레임'],'떡볶이(‘볶-’+‘-이’), 설렘(‘설레-’+‘-ㅁ’)은 어간을 밝혀 적고, ‘어이없다’가 표준어예요.');
-MC('l7','밑줄 친 말 중 어간의 원형을 <b>밝혀 적지 않은</b> 것은?','밭에 <u>거름</u>을 듬뿍 주었다.',['엘리베이터의 <u>길이</u>를 재었다.','친구의 <u>웃음</u>이 번졌다.','연못에 <u>얼음</u>이 얼었다.','그에 대한 <u>믿음</u>이 깊다.'],'‘거름(비료)’은 ‘걸다’와 뜻이 멀어져 소리대로 적어요(제19항 다만). 길이·웃음·얼음·믿음은 어간을 밝혀 적어요.');
-
-/* ===== 문제 데이터 2부 (l8~l13) ===== */
-
-/* ── l8 어미·접미사 된소리, -든지/-던, 구별해 적기 ── */
-TW('l8','바른 표기는?','내가 할게','내가 할께','‘-(으)ㄹ게’는 [ㄹ께]로 소리 나도 예사소리로 적어요(제53항).');
-TW('l8','바른 표기는?','그냥 갈걸 그랬다','그냥 갈껄 그랬다','‘-(으)ㄹ걸’은 예사소리로 적어요.');
-TW('l8','‘사과( ) 배( ) 마음대로 먹어라.’(선택)에 알맞은 어미는?','든지','던지','물건이나 일의 내용을 가리지 않는 뜻은 ‘(-)든지’.');
-TW('l8','바른 표기는?','나무꾼','나뭇군','접미사 ‘-꾼’은 된소리로 적어요(제54항).');
-TW('l8','바른 표기는?','뒤꿈치','뒷꿈치','‘뒤’ + 접미사 ‘-꿈치’. 사이시옷을 쓰지 않아요.');
-MC('l8','표기가 <b>바른</b> 문장은?',
- '먹을수록 맛있는 음식이다.',['내가 먼저 할께.','그냥 집에 있을껄 그랬어.','비가 올찌라도 가겠다.','금방 도착할꺼야.'],
- '할게, 있을걸, 올지라도, 도착할 거야로 고쳐요. ‘-(으)ㄹ수록’은 예사소리.');
-MCF('l8','<보기>의 ㉠~㉢에 들어갈 말을 바르게 짝지은 것은?',
- ['던 – 든지 – 던','든 – 든지 – 던','던 – 던지 – 던','던 – 든지 – 든','든 – 던지 – 든'],1,
- '㉠ 얼마나 놀랐던지(회상+의문), ㉡ 사과든지 배든지(선택), ㉢ 살던 집(과거 회상).',
- {bo:'㉠ 얼마나 놀랐(  )지 몰라.\n㉡ 사과(  ) 배(  ) 마음대로 먹어라.\n㉢ 어릴 때 살(  ) 집이 그립다.'});
-OX('l8','‘사던지 말던지’가 아니라 ‘사든지 말든지’로 써야 한다. 물건이나 일의 내용을 가리지 않는 뜻을 나타내는 조사와 어미는 ‘(-)든지’로 적기 때문이다.',true,'제56항: 지난 일(회상)은 ‘-더라·-던’, 가리지 않는 선택은 ‘(-)든지’로 적어요.');
-OX('l8','‘-대’는 자신이 직접 겪은 일을 전할 때 쓰는 어미이다.',false,'‘-대’는 남에게 들은 말을 전달할 때(= -다고 해), ‘-데’는 직접 겪은 일을 말할 때(= -더라) 써요.');
-MC('l8','밑줄 친 말의 쓰임이 <b>바른</b> 문장은?',
- '시험 문제의 답을 정확히 <u>맞혔다</u>.',['마음을 <u>조리며</u> 결과를 기다렸다.','아이를 의자에 <u>안쳤다</u>.','한약을 <u>다리며</u> 기다렸다.','옷에 우표를 <u>부쳤다</u>.'],
- '마음을 졸이며, 의자에 앉혔다, 한약을 달이며, 우표를 붙였다가 바른 말이에요.');
-TW('l8','‘영어를 ( )’에 알맞은 낱말은?','가르치다','가리키다','지식·기술을 알려 주는 것은 ‘가르치다’, 방향을 보여 주는 것은 ‘가리키다’.');
-TW('l8','‘마음을 ( )’에 알맞은 낱말은?','졸이다','조리다','마음을 태우는 것은 ‘졸이다’. ‘조리다’는 생선·고기를 양념해 바짝 끓이는 것.');
-TW('l8','‘한약을 ( )’에 알맞은 낱말은?','달이다','다리다','약을 끓이는 것은 ‘달이다’, 옷을 펴는 것은 ‘다리다’.');
-TW('l8','‘우표를 ( )’에 알맞은 낱말은?','붙이다','부치다','우표를 붙이는 것은 ‘붙이다’. (편지를 보내는 것은 ‘부치다’)');
-TW('l8','‘뜨거운 차를 ( )’에 알맞은 낱말은?','식히다','시키다','열을 내리는 것은 ‘식히다’, 일을 하게 하는 것은 ‘시키다’.');
-
-
-/* ── l9 띄어쓰기 규칙 ── */
-MC('l9','띄어쓰기가 <b>바른</b> 문장은?',
- '책상 위에 책이 두 권 있다.',['내가 할수 있는 일이다.','나 는 학교에 갔다.','소 한마리를 샀다.','신 두켤레를 샀다.'],
- '단위 명사(권·마리·켤레)는 띄어 쓰고, 의존 명사 ‘수’는 띄어 써요. 조사 ‘는’은 앞말에 붙여 써요.');
-OX('l9','‘꽃이, 꽃마저, 꽃밖에’처럼 조사는 그 앞말에 붙여 쓴다.',true,'제41항: 조사는 단어이지만 자립성이 없어 앞말에 붙여 써요.');
-OX('l9','보조 용언은 반드시 띄어 써야 하며 붙여 쓰는 것은 허용되지 않는다.',false,'제47항: 띄어 씀이 원칙이지만 붙여 씀도 허용돼요(막아 낸다/막아낸다).');
-OX('l9','‘2대대, 80원, 10개’처럼 숫자와 어울리어 쓰이는 단위 명사는 붙여 쓸 수 있다.',true,'제43항 다만: 순서를 나타내거나 숫자와 어울리면 붙여 쓸 수 있어요.');
-MC('l9','성명과 호칭의 띄어쓰기가 <b>바른</b> 문장은?',
- '김양수 씨는 박동식 박사와 함께 왔다.',['김양수씨는 박동식 박사와 함께 왔다.','김양수 씨는 박동식박사와 함께 왔다.','김양수 씨는 박동식 박사와 함께왔다.','김양수 씨는 박동식 박사와함께 왔다.'],
- '성과 이름은 붙여 쓰고, 호칭어·관직명(씨, 박사)은 띄어 써요(제48항). ‘와’는 조사라 붙여 쓰고 ‘함께’는 부사라 띄어 써요.');
-MC('l9','제45항에 따라 <b>바르게</b> 띄어 쓴 것은?',
- '국장 겸 과장',['국장겸 과장','청군대 백군','책상, 걸상등이 있다','열내지 스물'],
- '‘겸·대·및·등·내지’는 띄어 써요.');
-MC('l9','다음 중 띄어쓰기가 <b>옳지 않은</b> 것은?',
- '책을 읽어도보고 있다.',['잘 아는 척한다.','내 힘으로 막아낸다.','그 일은 할 만하다.','비가 올 듯하다.'],
- '앞말에 조사(‘도’)가 끼면 보조 용언을 붙여 쓰지 않아요 → 읽어도 보고.');
-MCF('l9','다음 문장의 띄어쓰기에 대한 설명으로 적절하지 <b>않은</b> 것은?',
- ['‘학교에서’의 ‘에서’는 조사이므로 앞말에 붙여 쓴다.','‘열 살’의 ‘살’은 단위를 나타내는 명사이므로 앞말과 띄어 쓴다.','‘가르칠 수’의 ‘수’는 의존 명사이므로 앞말과 띄어 쓴다.','‘아이들을’의 ‘들’과 ‘을’은 모두 조사이므로 앞말에 붙여 쓴다.','‘그는’의 ‘는’은 조사이므로 앞말에 붙여 쓴다.'],4,
- '‘아이들’의 ‘-들’은 복수를 나타내는 <b>접미사</b>이고, ‘을’이 조사예요.',
- {bo:'그는 학교에서 열 살 된 아이들을 가르칠 수 있다.'});
-MC('l9','제44항에 따라 수를 <b>바르게</b> 띄어 쓴 것은?',
- '십이억 삼천사백오십육만 칠천팔백구십팔',['십이억삼천사백오십육만칠천팔백구십팔','십이억 삼천 사백 오십육만 칠천팔백구십팔','십이 억 삼천사백오십육 만 칠천팔백구십팔','십이억 삼천사백오십육만칠천 팔백구십팔'],
- '수는 ‘만(萬)’ 단위로 띄어 써요.');
-MC('l9','다음 중 띄어쓰기가 <b>바른</b> 것은?','그를 도울 수 있다.',['그를 도울수 있다.','그를 도울 수있다.','그를 도울수있다.','그를 도 울 수 있다.'],'‘수’는 의존 명사이므로 앞말과 띄어 써요.');
-MC('l9','다음 중 띄어쓰기가 <b>바른</b> 것은?','신 두 켤레를 샀다.',['신두 켤레를 샀다.','신 두켤레를 샀다.','신두켤레를 샀다.','신 두 켤레를샀다.'],'단위 명사 ‘켤레’는 띄어 쓰고, ‘신’과 수 관형사 ‘두’도 각각 단어예요. 조사 ‘를’은 붙여 써요.');
-
-/* ── l10 헷갈리는 띄어쓰기 짝 ── */
-TW('l10','바른 띄어쓰기는?','웃을 뿐이다','웃을뿐이다','‘-ㄹ’ 뒤의 ‘뿐’은 의존 명사 → 띄어 써요.');
-TW('l10','바른 띄어쓰기는?','이것뿐이다','이것 뿐이다','체언 뒤의 ‘뿐’은 조사 → 붙여 써요.');
-TW('l10','바른 띄어쓰기는?','아는 대로 말해라','아는대로 말해라','‘-ㄴ’ 뒤의 ‘대로’는 의존 명사 → 띄어 써요.');
-TW('l10','바른 띄어쓰기는?','약속대로 하자','약속 대로 하자','체언 뒤의 ‘대로’는 조사 → 붙여 써요.');
-TW('l10','바른 띄어쓰기는?','삼십 분 만에 도착했다','삼십 분만에 도착했다','‘앞말이 가리키는 동안’을 뜻하는 ‘만’은 의존 명사 → 띄어 써요.');
-TW('l10','바른 띄어쓰기는?','나만큼 잘한다','나 만큼 잘한다','체언 뒤의 ‘만큼’은 조사 → 붙여 써요.');
-TW('l10','바른 띄어쓰기는?','먹을 만큼 먹어라','먹을만큼 먹어라','‘-ㄹ’ 뒤의 ‘만큼’은 의존 명사 → 띄어 써요.');
-TW('l10','바른 띄어쓰기는?','떠난 지 사흘이 지났다','떠난지 사흘이 지났다','시간의 경과를 뜻하는 ‘지’는 의존 명사 → 띄어 써요.');
-TW('l10','바른 띄어쓰기는?','어디로 갔는지 모르겠다','어디로 갔는 지 모르겠다','막연한 의문을 나타내는 ‘-는지’는 어미 → 붙여 써요.');
-MC('l10','밑줄 친 ‘만’이 <b>의존 명사</b>로 쓰인 것은?',
- '삼십 분 <u>만</u>에 도착했다.',['공연장<u>만</u> 가득했다.','너<u>만</u> 보인다.','우리<u>만</u> 갔다.','나<u>만</u> 알았다.'],
- '‘삼십 분 만에’는 ‘앞말이 가리키는 시간이 지난 뒤’를 뜻하는 의존 명사예요. 나머지는 한정을 나타내는 조사.');
-MC('l10','밑줄 친 ‘뿐’의 띄어쓰기가 <b>옳지 않은</b> 것은?',
- '그들은 구경만 <u>할뿐</u> 아무도 돕지 않았다.',['이제 믿을 것은 실력<u>뿐</u>이다.','우리는 웃을 <u>뿐</u>이다.','그는 가족에게<u>뿐</u>만 아니라 이웃에게도 친절했다.','이것<u>뿐</u>이다.'],
- '‘할 뿐’의 ‘뿐’은 의존 명사이므로 띄어 써야 해요(할 뿐).');
-MC('l10','‘같이’의 띄어쓰기가 <b>바른</b> 문장은?',
- '얼음같이 차가운 물을 마시고, 친구와 같이 갔다.',['얼음 같이 차가운 물을 마시고, 친구와 같이 갔다.','얼음같이 차가운 물을 마시고, 친구와같이 갔다.','얼음 같이 차가운 물을 마시고, 친구와같이 갔다.','얼음같이 차가운 물을 마시고, 친구와 같이갔다.'],
- '‘얼음같이’의 ‘같이’는 ‘처럼’의 뜻인 조사(붙여 씀), ‘친구와 같이 갔다’의 ‘같이’는 ‘함께’의 뜻인 부사(띄어 씀).');
-MCF('l10','<보기>에 대한 설명으로 적절하지 <b>않은</b> 것은?',
- ['‘축구를 못하다’의 ‘못하다’는 하나의 단어이다.','‘축구를 못 하다’의 ‘못’은 부정 부사이다.','‘축구를 못 하다’의 ‘못’을 ‘안’으로 바꾸어도 의미는 같다.','‘이가 아파 먹지를 못 하다’는 띄어서 쓴다.','‘음식 맛이 좋지 못하다’의 ‘못하다’는 한 단어로 붙여 쓴다.'],3,
- '‘못 하다’는 ‘할 수 없다’, ‘안 하다’는 ‘할 수 있지만 하지 않는다’(의지의 부정)라서 의미가 달라져요.',
- {bo:'‘축구를 못하다’와 같이 ‘못하다’를 붙여 쓰면 ‘축구 실력이 부족하다’라는 뜻을 갖지만, ‘축구를 못 하다’와 같이 띄어 쓰면 ‘못’은 부정 부사로서 ‘축구를 할 수 없다’라는 의미를 나타낸다.'});
-OX('l10','연결 어미 ‘-ㄴ데’가 쓰인 ‘집은 좋은데 비싸다’의 ‘-은데’는 앞말에 붙여 쓴다.',true,'어미이므로 붙여 써요.');
-OX('l10','‘공부하는 데 힘이 든다’의 ‘데’는 어미이므로 붙여 쓴다.',false,'‘곳·일·경우’를 뜻하는 의존 명사이므로 띄어 써요(공부하는 데).');
-OX('l10','‘사람들’의 ‘들’은 의존 명사이므로 띄어 쓴다.',false,'복수를 나타내는 ‘-들’은 접미사이므로 붙여 써요. (열거의 ‘들’(사과, 배 들)만 의존 명사)');
-MC('l10','다음 중 띄어쓰기가 <b>바른</b> 것은?','그는 웃을 뿐이다.',['그는 웃을뿐이다.','그는 웃을 뿐 이다.','그는 웃 을 뿐이다.','그는웃을 뿐이다.'],'‘-ㄹ’ 뒤 ‘뿐’은 의존 명사이므로 띄어 써요(‘이다’는 붙임).');
-MC('l10','다음 중 띄어쓰기가 <b>바른</b> 것은?','그럴 수밖에 없다.',['그럴수 밖에 없다.','그럴 수 밖에 없다.','그럴수밖에 없다.','그럴 수밖에없다.'],'‘수’는 의존 명사(띄움), ‘밖에’는 조사(붙임)예요.');
-
-/* ── l11 생활 속 틀린 표기 ── */
-MCF('l11','<보기>는 일상에서 틀리기 쉬운 표기를 수집해 고친 것이다. 고친 이유로 적절하지 <b>않은</b> 것은?',
- ['오징어덥밥 → 오징어 덮밥: 어간 ‘덮-’의 의미가 살아 있으므로 원형을 밝혀 적는다.','성장율 → 성장률: ‘ㄴ’이 아닌 받침 뒤에서는 ‘률’로 적는다.','햅쌀로만 만듬 → 만듦: 어간 ‘만들-’에 ‘-ㅁ’이 결합하면 ‘ㄻ’ 받침이 된다.','식후 30분에 드시요 → 드시오: 종결 어미는 ‘-(으)시오’로 적는다.','생각컨대 → 생각건대: ㄱ 받침 뒤에서는 ‘ㅏ’만 줄어 격음화가 일어난다.'],5,
- '‘생각하다’는 ㄱ 받침 뒤라 ‘하’가 통째로 줄어 ‘생각건대’가 돼요. 격음화(간편케·다정타)는 울림소리 뒤에서만 일어나요.',
- {bo:'[일상 표기 사례] 식당 메뉴판 / 신문 기사 / 광고 문구 / 약 봉투 / 방송 자막'});
-MC('l11','맞춤법에 맞는 문장은?',
- '며칠 뒤에 봬요.',['몇일 뒤에 뵈요.','어떻해, 늦었어!','내일 연락할께.','오랫만에 친구를 만났다.'],
- '며칠 / 어떡해 / 할게 / 오랜만에로 고쳐요.');
-MCF('l11','<보기>의 ㉠~㉤을 고친 내용으로 적절하지 <b>않은</b> 것은?',
- ['㉠: ‘찌개’는 어간 ‘찌-’에 접미사 ‘-개’가 붙은 말이므로 ‘김치찌개’로 고친다.','㉡: ‘육개장’은 ‘개장국’에서 온 말이므로 ‘육개장’으로 고친다.','㉢: ‘순대’와 ‘국’이 결합하여 [순대꾹]으로 소리 나므로 ‘순댓국’으로 고친다.','㉣: ‘밀다’의 어간 ‘밀-’에 종결 어미 ‘-시오’가 결합한 것이므로 ‘미시오’로 고친다.','㉤: ‘임산부’는 ‘임신부’의 잘못이므로 ‘임신부’로 고친다.'],5,
- '‘임산부’는 아이를 밴 여자(임부)와 아이를 갓 낳은 여자(산부)를 아울러 이르는 말이라 바른 표기예요.',
- {bo:'[우리 동네 간판 및 안내문 조사]\n㉠ 김치찌게 전문점   ㉡ 육계장 한 그릇   ㉢ 순대국 맛집\n㉣ 문을 미시요   ㉤ 임산부 배려석'});
-MCF('l11','<보기 2>의 ㉠~㉤을 바르게 고쳐 쓴 것으로 적절하지 <b>않은</b> 것은?',
- ['㉠: ‘더욱이’ – 부사 ‘더욱’에 ‘-이’가 붙어 부사가 된 경우이므로 원형을 밝혀 적는다.','㉡: ‘깨끗이’ – ‘깨끗하다’의 어근에 ‘-이’가 붙은 경우이므로 ‘깨끗이’로 적는다.','㉢: ‘곰곰이’ – 부사 ‘곰곰’에 ‘-이’가 붙은 경우이므로 ‘곰곰이’로 적는다.','㉣: ‘반드시’ – ‘꼭’의 의미를 가질 때는 ‘-하다’가 붙지 않는 경우로 보아 소리대로 적는다.','㉤: ‘일찌기’ – 부사 ‘일찍’에 ‘-이’가 붙었지만 소리 나는 대로 적는 관습을 따른다.'],5,
- '‘일찍이’는 부사 ‘일찍’에 ‘-이’가 붙은 부사이므로 원형을 밝혀 ‘일찍이’로 적어요.',
- {bo:'[제25항] ‘-하다’가 붙는 어근에 ‘-히’나 ‘-이’가 붙어서 부사가 되거나, 부사에 ‘-이’가 붙어서 뜻을 더하는 경우에는 그 어근이나 부사의 원형을 밝히어 적는다.\n[붙임] ‘-하다’가 붙지 않는 경우에는 소리대로 적는다.\n\n<보기 2> ㉠더우기 할 말이 없다.  ㉡방을 깨끗히 치웠다.  ㉢문제를 곰곰히 생각했다.  ㉣반듯이 약속을 지키겠다.  ㉤그는 일찌기 재주를 보였다.'});
-TW('l11','‘곧’의 뜻으로 쓰는 바른 표기는?','금세','금새','‘금세’는 ‘금시에’의 준말. (‘금새’는 물건의 값이라는 뜻의 다른 말)');
-TW('l11','바른 표기는?','오랜만에','오랫만에','‘오래간만’의 준말은 ‘오랜만’.');
-TW('l11','바른 표기는?','웬일','왠일','‘어찌 된’을 뜻하는 ‘웬’이에요(웬일, 웬만하면).');
-TW('l11','바른 표기는?','웬만하면','왠만하면','‘웬만하다’(어지간하다)에서 온 말이라 ‘웬’으로 적어요. ‘왠’은 ‘왜인지’의 뜻일 때만 써요.');
-TW('l11','바른 표기는?','역할','역활','役割(역할): ‘할(割)’이에요.');
-TW('l11','바른 표기는?','널찍하다','넓직하다','겹받침 중 앞 소리만 나는 말은 소리대로 적어요(널찍하다, 널따랗다, 얄팍하다).');
-TW('l11','바른 표기는?','아니에요','아니예요','‘아니다’는 ‘아니에요’예요. ‘예요’는 ‘이에요’의 준말이라 받침 없는 체언 뒤에만 써요.');
-MC('l11','표기가 <b>모두 바른</b> 것은?','어떡해 · 희한하다 · 봬요',['어떻해 · 희한하다 · 봬요','어떡해 · 희안하다 · 봬요','어떡해 · 희한하다 · 뵈요','어떻해 · 희안하다 · 뵈요'],'‘어떻게 해’의 준말은 ‘어떡해’, ‘희한(稀罕)’은 한자어, ‘뵈어요’의 준말은 ‘봬요’예요.');
-MC('l11','<보기>는 동네 가게의 안내문이다. ㉠~㉤을 고친 내용으로 적절하지 <b>않은</b> 것은?','㉣: ‘오래간만’이 줄어든 말이므로 ‘오랫만에’로 고친다.',['㉠: ‘며칠’은 어원이 분명하지 않아 소리대로 적으므로 ‘며칠’로 고친다.','㉡: ‘어떻게 해’가 줄어든 말이므로 ‘어떡해’로 고친다.','㉢: ‘금시에’가 줄어든 말이므로 ‘금세’로 고친다.','㉤: 대금을 치르는 일이므로 ‘결제’로 고친다.'],'‘오래간만’의 준말은 ‘오랜만’이므로 ‘오랜만에’로 고쳐요.',{bo:'[가게 안내문]\n㉠ 몇일까지 영업합니다.   ㉡ 어떻해 안내해 드릴까요?\n㉢ 금새 포장해 드리겠습니다.   ㉣ 오랫만에 방문해 주셔서 감사합니다.\n㉤ 계산은 카드로 결재해 주세요.'});
-MC('l11','다음 대화에서 한글 맞춤법에 <b>어긋나지 않는</b> 발언은?','이따가 학교 앞에서 봬요.',['오랫만이야, 그동안 잘 지냈어?','나 어제부터 웬지 기분이 안 좋았어.','그 일은 내가 할께.','그렇게 하면 않 되지.'],'오랜만이야, 왠지, 할게, 안 되지로 고쳐야 해요.');
-MC('l11','다음 중 표기가 <b>바른</b> 문장은?','시험을 치렀다.',['시험을 치뤘다.','시험을 치루었다.','시험을 치뤄다.','시험을 치르었다.'],'기본형은 ‘치르다’ → 치러, 치렀다.');
-OX('l11','‘금세’는 ‘금시에’가 줄어든 말이다.',true,'‘금세’는 ‘금시에’가 줄어든 말이에요. ‘금새’는 물건의 값이라는 뜻의 다른 말이에요.');
-OX('l11','‘아니예요’는 ‘아니에요’의 준말이어서 둘 다 바른 표기이다.',false,'‘아니에요’만 바른 표기예요. ‘예요’는 ‘이에요’의 준말(받침 없는 체언 뒤).');
-
-/* ── l12 헷갈리는 말 가려 쓰기 ── */
-MCF('l12','<보기>의 ㉠~㉢에 들어갈 말을 바르게 짝지은 것은?',
- ['로서 – 로써 – 로서','로써 – 로서 – 로서','로서 – 로서 – 로써','로써 – 로써 – 로서','로서 – 로서 – 로서'],1,
- '자격·신분은 ‘로서’(학생으로서, 부모로서), 수단·도구는 ‘로써’(대화로써).',
- {bo:'㉠ 학생으(  ) 책임을 다하고,\n㉡ 대화(  ) 문제를 풀며,\n㉢ 부모(  ) 자녀를 사랑한다.'});
-MC('l12','‘안/않’이 바르게 쓰인 문장은?',
- '나는 아침을 안 먹고 학교에 갔다.',['나는 아침을 먹지 안았다.','나는 아침을 않 먹었다.','숙제를 안하고 놀았다.','그는 안 왔고 않 갔다.'],
- '‘안’은 ‘아니’, ‘않-’은 ‘아니하-’예요. ‘안 하고’는 띄어 써요.');
-TW('l12','바른 표기는?','왠지 불안하다','웬지 불안하다','‘왜인지’의 뜻은 ‘왠지’.');
-TW('l12','‘병이 ( )’의 기본형은?','낫다','낳다','병이 나으면 ‘낫다’, 아이를 출산하면 ‘낳다’.');
-TW('l12','‘산 ( ) 마을’에 알맞은 말은?','너머','넘어','‘너머’는 높은 것의 저쪽 공간. ‘넘어’는 ‘넘다’의 활용형.');
-TW('l12','‘서점에 ( ) 책을 샀다.’에 알맞은 말은?','들러','들려','지나는 길에 잠깐 머무르는 것은 ‘들르다’ → 들러.');
-TW('l12','‘카드로 ( )했다’에 알맞은 말은?','결제','결재','대금을 치르는 것은 ‘결제’, 상관의 승인은 ‘결재’.');
-TW('l12','‘( ) 수 없이 번지는 소문’에 알맞은 말은?','걷잡을','겉잡을','마음·형세를 진정시키다는 ‘걷잡다’.');
-TW('l12','‘꽃이 ( ) 피어 있다’에 알맞은 말은?','한창','한참','‘한창’은 가장 활기 있는 때, ‘한참’은 꽤 오랜 시간.');
-TW('l12','‘나와 생각이 ( )’에 알맞은 말은?','다르다','틀리다','서로 같지 않다는 뜻은 ‘다르다’.');
-TW('l12','‘퀴즈의 정답을 ( )’에 알맞은 말은?','맞혔다','맞췄다','정답을 적중시키다는 ‘맞히다’.');
-OX('l12','‘지긋이’는 ‘나이가 지긋하다’처럼 나이가 많은 듯함을 나타낼 때 쓴다.',true,'슬며시 힘을 주는 모양은 ‘지그시’(눈을 지그시 감다)예요.');
-OX('l12','‘학생으로써 책임을 다한다’는 바른 표기이다.',false,'자격·신분을 나타내므로 ‘학생으로서’가 맞아요.');
-
-/* ── l13 국어 규범과 표준 발음 / l14 올바른 국어생활의 태도 ── */
-MC('l13','표준어 사정 원칙에서 정한 표준어의 기준으로 적절한 것은?',
- '교양 있는 사람들이 두루 쓰는 현대 서울말',['서울 토박이가 옛날부터 쓰던 말','방송에서 쓰는 모든 말','교과서에 실린 말','사전에 가장 먼저 실린 말'],
- '표준어는 교양 있는 사람들이 두루 쓰는 현대 서울말이에요.');
-OX('l13','‘솜이불’의 ‘ㄴ 첨가’ 발음 [솜ː니불]은 표기에도 반영하여 ‘솜니불’로 적는다.',false,'ㄴ 첨가는 발음일 뿐 표기에는 반영하지 않아요.');
-MC('l13','표준 발음으로 적절하지 <b>않은</b> 것은?',
- '밟다[발따]',['닭[닥]','값[갑]','읊다[읍따]','넓다[널따]'],
- '‘밟다’는 [밥ː따]로 발음하는 예외예요. 넓다는 [널따].');
-MC('l13','‘ㄴ 첨가’가 일어나는 발음은?',
- '색연필[생년필]',['국수[국쑤]','신라[실라]','닭[닥]','꽃이[꼬치]'],
- '앞말이 자음으로 끝나고 뒷말이 ‘이, 야, 여, 요, 유’로 시작하면 ‘ㄴ’을 첨가해 발음해요.');
-MC('l14','우리말 다듬기(순화) 짝으로 적절한 것은?',
- '홈페이지 – 누리집, 네티즌 – 누리꾼',['홈페이지 – 누리꾼, 네티즌 – 누리집','리플 – 누리꾼, 업로드 – 내려받기','다운로드 – 올리기, 업로드 – 내려받기','네티즌 – 댓글, 리플 – 누리꾼'],
- '홈페이지→누리집, 네티즌→누리꾼, 리플→댓글, 다운로드→내려받기, 업로드→올리기.');
-MC('l14','<보기>를 바탕으로 한 올바른 국어생활의 태도로 가장 적절한 것은?',
- '공공 언어인 간판·안내문은 규범에 맞게 쉽고 정확하게 써야 한다.',['통신 언어는 모든 상황에서 규범에 어긋나므로 절대 써서는 안 된다.','누리 소통망에서는 규범을 지킬 필요가 없다.','신조어는 의미가 변하지 않으므로 규범에 올릴 수 없다.','규범은 한 번 정해지면 어떤 경우에도 바뀌지 않는다.'],
- '통신 언어도 상황에 맞게 쓰면 되고, 규범은 언중의 쓰임에 따라 바뀔 수 있어요(복수 표준어).',
- {bo:'누리 소통망(SNS)에서는 줄임말과 신조어가 빠르게 퍼지고, 공공 기관의 안내문과 간판은 많은 사람이 읽는다.'});
-OX('l13','‘짜장면’과 ‘자장면’은 모두 표준어로 인정된다.',true,'2011년 복수 표준어로 인정되었어요.');
-
-/* ===== 문제 데이터 3부: 학교 시험형 (보기 적용 · ㄱㄴㄷ형 · 자료 분석형) ===== */
-
-/* ── l1 ── */
-MC('l1','<보기>의 탐구 결과로 가장 적절한 것은?',
- '㉠은 ‘어법에 맞도록’ 적는 원칙이 반영된 것이다.',
- ['㉠은 소리 나는 대로 적은 것이다.','㉡은 형태소의 본 모양을 밝혀 적은 것이다.','㉠과 ㉡은 모두 표음주의에 해당한다.','㉡은 뜻을 파악하기 쉽다는 표의주의의 장점을 살린 것이다.'],
- '㉠은 소리가 달라져도 ‘꽃’이라는 형태소를 밝혀 적었으므로 표의주의(어법에 맞도록), ㉡은 소리 나는 대로 적은 표음주의예요.',
- {bo:'[자료]\n㉠ 꽃이[꼬치], 꽃만[꼰만], 꽃도[꼳또] → 모두 ‘꽃’으로 적는다.\n㉡ 구름, 꼭, 솜사탕 → 소리 나는 대로 적는다.'});
-MCF('l1','한글 맞춤법 총칙에 대한 설명으로 옳은 것만을 있는 대로 고른 것은?',
- ['ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄹ','ㄱ, ㄷ, ㄹ','ㄴ, ㄷ, ㄹ'],2,
- '맞춤법은 표준어를 대상으로 하고(ㄱ), 소리대로 적되 어법에 맞도록 하며(ㄴ ✗), 각 단어는 띄어 씀이 원칙이에요(ㄷ). 방언은 대상이 아니에요(ㄹ ✗).',
- {bo:'ㄱ. 표준어를 대상으로 한다.\nㄴ. 모든 단어를 소리 나는 대로만 적는 것을 원칙으로 한다.\nㄷ. 문장의 각 단어는 띄어 씀을 원칙으로 한다.\nㄹ. 방언을 표준어와 같은 자격으로 적는 방법을 정한 것이다.'});
-MC('l1','‘어법에 맞도록 적는 원칙’이 적용된 예로 <b>볼 수 없는</b> 것은?',
- '구름',['꽃이[꼬치]','옷만[온만]','먹어[머거]','값도[갑또]'],
- '‘구름’은 형태소를 나누어 본 모양을 밝힐 이유가 없어 소리 나는 대로 적은 표음주의 표기예요. 나머지는 ‘꽃·옷·먹-·값’의 본 모양을 밝혀 적었어요.');
-
-/* ── l2 ── */
-MCF('l2','<보기>의 ㉠~㉤ 중 표기가 <b>바른</b> 것은 모두 몇 개인가?',
- ['1개','2개','3개','4개','5개'],3,
- '깍두기(㉠), 산뜻하다(㉡), 쓱싹쓱싹(㉣)이 바른 표기예요. ㉢은 몹시, ㉤은 갑자기로 고쳐야 해요.',
- {bo:'㉠ 깍두기   ㉡ 산뜻하다   ㉢ 몹씨   ㉣ 쓱싹쓱싹   ㉤ 갑짜기'});
-MC('l2','한글 맞춤법 제5항의 적용 원리가 <b>나머지와 다른</b> 하나는?',
- '깍두기',['오빠','어깨','이따금','소쩍새'],
- '오빠·어깨·이따금·소쩍새는 두 모음 사이에서 나는 된소리라 된소리로 적고, 깍두기는 ㄱ 받침 뒤의 된소리라 적지 않는 다만 규정이에요.');
-
-/* ── l3 ── */
-MC('l3','표기의 원리를 설명한 것으로 적절하지 <b>않은</b> 것은?',
- '‘희망[히망]’은 소리 나는 대로 ‘히망’으로 적는다.',
- ['‘굳이[구지]’는 ㄷ을 밝혀 ‘굳이’로 적는다.','‘같이[가치]’는 ㅌ을 밝혀 ‘같이’로 적는다.','‘웃어른’은 위아래의 구분이 없으므로 ‘웃-’으로 적는다.','‘폐품[폐품/페품]’은 ㅔ로 소리 나도 ‘ㅖ’로 적는다.'],
- '‘ㅢ’는 ‘ㅣ’로 소리 나더라도 ‘ㅢ’로 적어요(제9항). ‘희망’이 바른 표기예요.');
-MCF('l3','<보기>의 ㄱ~ㅁ 중 표기가 <b>바른</b> 것만을 있는 대로 고른 것은?',
- ['ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄹ','ㄷ, ㅁ','ㄱ, ㄷ, ㅁ'],2,
- '무늬(ㄱ)와 휴게실(ㄷ)이 바른 표기예요. 띠어쓰기→띄어쓰기, 휴계실→휴게실, 헤택→혜택이에요.',
- {bo:'ㄱ. 무늬   ㄴ. 띠어쓰기   ㄷ. 휴게실   ㄹ. 휴계실   ㅁ. 헤택'});
-
-/* ── l4 ── */
-MCF('l4','다음 설명 중 옳은 것만을 있는 대로 고른 것은?',
- ['ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄹ','ㄱ, ㄷ, ㄹ','ㄴ, ㄷ, ㄹ'],3,
- '‘어린이난’은 고유어 뒤라 두음 법칙을 적용한 ‘난’이에요(ㄷ ✗). ‘락’이 첫머리가 아닌 쾌락(ㄱ), 고유어 뒤 구름양(ㄴ), 모음 뒤 선율(ㄹ)은 모두 옳아요.',
- {bo:'ㄱ. ‘쾌락(快樂)’의 ‘락’은 단어의 첫머리가 아니므로 본음대로 적는다.\nㄴ. ‘구름양’은 고유어 뒤에 결합한 한자어이므로 두음 법칙을 적용해 적는다.\nㄷ. ‘어린이난’은 한자어 ‘란’이 결합한 말이므로 ‘어린이란’으로 적는다.\nㄹ. ‘선율’은 모음 뒤이므로 ‘률’이 아닌 ‘율’로 적는다.'});
-
-/* ── l5 ── */
-MCF('l5','<보기>의 ㉠~㉤ 중 사이시옷을 적는 말은 모두 몇 개인가?',
- ['1개','2개','3개','4개','5개'],2,
- '배+멀미(뱃멀미, [밴멀미]), 전세+집(전셋집, [전세찝])만 사이시옷을 적어요. 해님은 파생어, 마구간은 한자어끼리, 인사말은 사잇소리 현상이 없어요.',
- {bo:'㉠ 배 + 멀미   ㉡ 해 + -님   ㉢ 마구 + 간(間)   ㉣ 인사 + 말   ㉤ 전세 + 집'});
-MC('l5','<보기>의 대화에서 ㉠, ㉡에 들어갈 말로 알맞은 것은?',
- '㉠ 한자어끼리 결합한 합성어  ㉡ 사이시옷을 쓰는 한자어 6개',
- ['㉠ 고유어와 한자어가 결합한 합성어  ㉡ 사이시옷을 쓰는 한자어 6개','㉠ 한자어끼리 결합한 합성어  ㉡ 사이시옷을 쓰는 한자어 2개','㉠ 한자어와 외래어가 결합한 말  ㉡ 사이시옷을 쓰는 한자어 6개','㉠ 접미사가 붙은 파생어  ㉡ 사이시옷을 쓰는 한자어 2개'],
- '개수(個數)는 한자어끼리의 합성어라 사이시옷을 쓰지 않아요. 다만 곳간·셋방·숫자·찻간·툇간·횟수 여섯 개는 예외로 써요.',
- {bo:'학생 1: ‘개수’는 왜 사이시옷을 쓰지 않아?\n학생 2: ‘개수’는 ( ㉠ )이기 때문이야.\n학생 1: 그럼 ‘횟수’는 왜 ‘횟수’로 적어?\n학생 2: ‘횟수’는 한자어끼리의 합성어 중에서 ( ㉡ )에 속해서 그래.'});
-
-/* ── l6 ── */
-MC('l6','준말의 표기가 <b>바른</b> 문장은?',
- '그렇잖은 사람도 있다.',['이 정도면 괜찬다.','결과가 시원챦다.','깨끗치 않은 옷이다.','선택치 않은 길이다.'],
- '괜찮다, 시원찮다, 깨끗지 않은, 선택지 않은으로 고쳐야 해요. ㅅ·ㄱ 받침 뒤에서는 ‘하’가 통째로 줄어요(깨끗지, 선택지).');
-MCF('l6','<보기>의 ㉠~㉣에 ‘되’와 ‘돼’가 순서대로 들어간 것은?',
- ['돼 – 되 – 돼 – 돼','돼 – 되 – 되 – 돼','되 – 되 – 되 – 돼','돼 – 돼 – 되 – 되','되 – 돼 – 되 – 돼'],2,
- '‘하/해’를 넣어 확인해요. ㉠ 가도 해요(돼요), ㉡ 어른이 하면(되면), ㉢ 안 하니(되니), ㉣ 안 해요(돼요).',
- {bo:'㉠ 이제 가도 (  )요.   ㉡ 어른이 (  )면 알게 될 거야.\n㉢ 그러면 안 (  )니?   ㉣ 아무리 노력해도 안 (  )요.'});
-MCF('l6','다음 중 한글 맞춤법 제40항에 따라 준 형태로 바르게 적은 것만을 있는 대로 고른 것은?',
- ['ㄱ, ㄴ','ㄱ, ㄷ','ㄱ, ㄴ, ㄹ','ㄴ, ㄷ, ㄹ','ㄱ, ㄴ, ㄷ, ㄹ'],3,
- '넉넉하지 않다는 ‘넉넉지 않다’로 적어요(ㄷ ✗). 생각건대·간편케·다정타는 바른 표기예요.',
- {bo:'ㄱ. 생각하건대 → 생각건대   ㄴ. 간편하게 → 간편케\nㄷ. 넉넉하지 않다 → 넉넉치 않다   ㄹ. 다정하다 → 다정타'});
-
-/* ── l7 ── */
-MC('l7','밑줄 친 말을 ‘-이’로 적어야 하는 것은?',
- '방을 깨끗<u>(이/히)</u> 치웠다.',['특<u>(이/히)</u> 눈에 띄었다.','꾸준<u>(이/히)</u> 노력했다.','열심<u>(이/히)</u> 공부했다.','급<u>(이/히)</u> 달려갔다.'],
- '어근이 ‘ㅅ’ 받침으로 끝나면 ‘-이’로 적어요(깨끗이). 특히·꾸준히·열심히·급히는 ‘-히’예요.');
-MC('l7','<보기>의 ㉠, ㉡에 해당하는 말을 바르게 짝지은 것은?',
- '㉠ 오뚝이 – ㉡ 뻐꾸기',
- ['㉠ 뻐꾸기 – ㉡ 오뚝이','㉠ 깍두기 – ㉡ 홀쭉이','㉠ 개구리 – ㉡ 삐죽이','㉠ 기러기 – ㉡ 배불뚝이'],
- '‘오뚝이’는 ‘오뚝하다’가 있어 원형을 밝혀 적고(㉠), ‘뻐꾸기’는 ‘-하다·-거리다’가 붙지 않아 소리대로 적어요(㉡).',
- {bo:'㉠ ‘-하다’나 ‘-거리다’가 붙는 어근에 ‘-이’가 붙어 된 명사: 원형을 밝혀 적는다.\n㉡ ‘-하다’나 ‘-거리다’가 붙지 않는 어근에 ‘-이’가 붙은 명사: 소리 나는 대로 적는다.'});
-
-/* ── l8 ── */
-MC('l8','밑줄 친 어미의 표기가 <b>바른</b> 것은?',
- '공부할<u>수록</u> 재미있다.',['나도 갈<u>께</u>.','그가 올<u>찌</u> 걱정이다.','너라면 잘 할<u>껄</u>.','이번엔 가 볼<u>꺼</u>야.'],
- '할게, 올지, 할걸, 볼 거야로 고쳐야 해요. ‘-(으)ㄹ수록’은 예사소리로 적어요.');
-MC('l8','‘던/든’과 ‘지’의 쓰임이 모두 바른 문장은?',
- '어제 먹던 빵이 남았는지 확인해 보고, 있든지 없든지 알려 줘.',
- ['어제 먹든 빵이 남았는지 확인해 보고, 있던지 없던지 알려 줘.','어제 먹던 빵이 남았는 지 확인해 보고, 있던지 없던지 알려 줘.','어제 먹든 빵이 남았든지 확인해 보고, 있든지 없든지 알려 줘.','어제 먹던 빵이 남았는지 확인해 보고, 있던지 없던지 알려 줘.'],
- '지난 일(회상)은 ‘먹던’, 막연한 의문의 ‘-는지’는 붙여 쓰고, 가리지 않는 선택은 ‘있든지 없든지’예요.');
-MC('l8','<보기>의 ㉠~㉣에 들어갈 말을 바르게 짝지은 것은?',
- '달여 – 가르쳐 – 붙였다 – 맞혔다',
- ['다려 – 가르쳐 – 붙였다 – 맞혔다','달여 – 가리켜 – 붙였다 – 맞혔다','달여 – 가르쳐 – 부쳤다 – 맞혔다','달여 – 가르쳐 – 붙였다 – 맞췄다'],
- '약은 ‘달이다’, 지식은 ‘가르치다’, 우표는 ‘붙이다’, 정답은 ‘맞히다’를 써요.',
- {bo:'㉠ 한약을 (달여/다려) 먹었다.   ㉡ 선생님께서 영어를 (가르쳐/가리켜) 주셨다.\n㉢ 봉투에 우표를 (붙였다/부쳤다).   ㉣ 퀴즈의 정답을 (맞혔다/맞췄다).'});
-MC('l8','밑줄 친 말의 쓰임이 <b>바른</b> 것은?',
- '어머니께서 빈대떡을 <u>부치셨다</u>.',['편지를 우체통에 <u>붙였다</u>.','벽에 포스터를 <u>부쳤다</u>.','모닥불에 불을 <u>부쳤다</u>.','봉투에 우표를 <u>부쳤다</u>.'],
- '전을 만들거나 편지를 보내는 것은 ‘부치다’, 맞닿게 하거나 불을 일으키는 것은 ‘붙이다’예요. 편지는 부쳤다, 포스터·불·우표는 붙였다가 바른 말이에요.');
-MC('l8','밑줄 친 말의 쓰임이 <b>바른</b> 것은?',
- '화살을 과녁에 정확히 <u>맞혔다</u>.',['퍼즐 조각을 <u>맞혔다</u>.','약속 시간에 <u>맞혀</u> 도착했다.','양복을 몸에 <u>맞혔다</u>.','노래에 박자를 <u>맞혔다</u>.'],
- '목표에 적중시키거나 정답을 고르는 것은 ‘맞히다’, 서로 어울리게 하거나 맞게 하는 것은 ‘맞추다’예요. 퍼즐을 맞췄다, 시간에 맞춰, 양복을 맞췄다, 박자를 맞췄다가 바른 말이에요.');
-
-/* ── l9 ── */
-MC('l9','띄어쓰기가 <b>바른</b> 문장은?',
- '그는 열 살 된 동생과 함께 왔다.',['나는 그를 만난지 오래다.','할수 있는 일이 없다.','책을 읽는데 두 시간이 걸렸다.','이 책은 읽을만 하다.'],
- '‘만난 지(의존 명사)’, ‘할 수’, ‘읽는 데(일·과정)’, ‘읽을 만하다(보조 형용사)’로 고쳐야 해요.');
-MCF('l9','띄어쓰기 규정에 대한 설명으로 옳은 것만을 있는 대로 고른 것은?',
- ['ㄱ, ㄴ','ㄱ, ㄷ, ㄹ','ㄴ, ㄹ, ㅁ','ㄱ, ㄷ, ㅁ','ㄷ, ㄹ, ㅁ'],2,
- '의존 명사는 띄어 쓰고(ㄴ ✗), 단음절 단어가 연이어 나타나면 붙여 쓸 수 있을 뿐 반드시 붙이는 것은 아니에요(ㅁ ✗).',
- {bo:'ㄱ. 조사는 그 앞말에 붙여 쓴다.   ㄴ. 의존 명사는 앞말에 붙여 쓴다.\nㄷ. 성과 이름은 붙여 쓰고, 호칭어·관직명은 띄어 쓴다.\nㄹ. 수를 적을 때는 ‘만(萬)’ 단위로 띄어 쓴다.   ㅁ. 단음절 단어가 연이어 나타날 때는 반드시 붙여 써야 한다.'});
-MC('l9','한글 맞춤법 제46항(단음절 단어의 연속)에 대한 설명으로 옳은 것은?',
- '‘좀 더 큰 것’은 ‘좀더 큰것’처럼 붙여 쓸 수 있다.',
- ['단음절 단어가 연이어 나타나면 반드시 붙여 써야 한다.','‘좀 더 큰 것’은 어떤 경우에도 붙여 쓸 수 없다.','‘이 말 저 말’은 ‘이말 저말’로 쓰면 틀린 표기이다.','두 음절 이상의 단어도 연이어 나타나면 모두 붙여 쓸 수 있다.'],
- '제46항은 단음절 단어가 연이어 나타날 때 붙여 쓰는 것을 ‘허용’한 규정이에요(좀 더 큰 것/좀더 큰것, 이 말 저 말/이말 저말).');
-
-/* ── l10 ── */
-MC('l10','밑줄 친 부분의 띄어쓰기가 <b>바른</b> 것은?',
- '집을 떠난 <u>지</u> 오래되었다.',['그가 어디로 <u>갔는 지</u> 모르겠다.','한국에 <u>온지</u> 삼 년이 되었다.','이 일을 <u>끝내는데</u> 사흘이 걸렸다.','학교에 <u>가는 지</u> 궁금하다.'],
- '시간의 경과를 뜻하는 ‘지’는 의존 명사(띄움), 막연한 의문의 ‘-는지’는 어미(붙임), 일·과정을 뜻하는 ‘데’는 의존 명사(끝내는 데)예요.');
-MCF('l10','<보기>의 밑줄 친 말 중 <b>조사</b>인 것만을 있는 대로 고른 것은?',
- ['㉠, ㉢, ㉤','㉡, ㉣, ㉤','㉠, ㉣, ㉥','㉡, ㉣, ㉥','㉡, ㉢, ㉤'],4,
- '체언 뒤의 ‘뿐·만·대로’는 조사(㉡·㉣·㉥)이고, 용언 뒤나 시간의 경과를 뜻하는 말은 의존 명사(㉠·㉢·㉤)예요.',
- {bo:'㉠ 그는 웃을 <u>뿐</u>이다.   ㉡ 너<u>뿐</u>이다.   ㉢ 삼 년 <u>만</u>에 만났다.\n㉣ 나<u>만</u> 보인다.   ㉤ 아는 <u>대로</u> 말해라.   ㉥ 법<u>대로</u> 처리한다.'});
-MC('l10','밑줄 친 ‘데’의 띄어쓰기에 대한 설명으로 옳은 것은?',
- '㉢은 일을 뜻하는 의존 명사이므로 띄어 쓴다.',
- ['㉠은 어미이므로 붙여 쓴다.','㉡은 의존 명사이므로 띄어 쓴다.','㉠과 ㉡은 모두 의존 명사이다.','㉡과 ㉢은 모두 어미이다.'],
- '㉠·㉢의 ‘데’는 일·곳·경우를 뜻하는 의존 명사(띄움), ㉡의 ‘-ㄴ데’는 연결 어미(붙임)예요.',
- {bo:'㉠ 이 약은 감기에 쓰는 <u>데</u> 효과가 있다.\n㉡ 날씨는 좋은<u>데</u> 바람이 분다.\n㉢ 책을 읽는 <u>데</u> 두 시간이 걸렸다.'});
-MC('l10','‘대로’의 띄어쓰기가 모두 바른 문장은?',
- '네가 아는 대로 말하되, 약속대로 지켜라.',
- ['네가 아는대로 말하되, 약속대로 지켜라.','네가 아는 대로 말하되, 약속 대로 지켜라.','네가 아는대로 말하되, 약속 대로 지켜라.','네가 아는 대로 말하되, 약속대 로 지켜라.'],
- '‘아는 대로’의 ‘대로’는 의존 명사(띄움), ‘약속대로’의 ‘대로’는 조사(붙임)예요.');
-
-/* ── l11 ── */
-MCF('l11','<보기>는 뉴스 자막이다. 한글 맞춤법에 맞게 쓴 것만을 있는 대로 고른 것은?',
- ['㉠, ㉡','㉡, ㉢','㉢, ㉣','㉠, ㉣, ㉤','㉡, ㉢, ㉤'],2,
- '㉡ 폭염으로 인한, ㉢ 금세는 바른 표기예요. ㉠ 설렘, ㉣ 며칠째, ㉤ 삼가야로 고쳐야 해요.',
- {bo:'㉠ 설레임 가득한 개막식   ㉡ 폭염으로 인한 피해 최소화\n㉢ 금세 식어 버린 열기   ㉣ 몇 일째 이어지는 한파   ㉤ 야외 활동은 삼가해야'});
-
-/* ── l12 ── */
-MC('l12','<보기>의 ㉠~㉣에 들어갈 말로 알맞게 짝지은 것은?',
- '다르다 – 들러 – 나았다 – 너머',
- ['틀리다 – 들러 – 나았다 – 너머','다르다 – 들려 – 나았다 – 너머','다르다 – 들러 – 낳았다 – 너머','다르다 – 들러 – 나았다 – 넘어'],
- '서로 같지 않으면 ‘다르다’, 잠깐 머물면 ‘들르다(들러)’, 병이 사라지면 ‘낫다(나았다)’, 공간의 저쪽은 ‘너머’예요.',
- {bo:'㉠ 쌍둥이지만 성격이 서로 (다르다/틀리다).   ㉡ 퇴근길에 서점에 (들러/들려) 책을 샀다.\n㉢ 약을 먹었더니 감기가 (나았다/낳았다).   ㉣ 산 (너머/넘어)에 작은 마을이 있다.'});
-MC('l12','밑줄 친 말이 바르게 쓰인 문장은?',
- '그는 반장<u>으로서</u> 책임을 다했다.',['선생님은 부모<u>로써</u> 걱정하셨다.','우리는 대화<u>로서</u> 갈등을 풀었다.','톱<u>으로서</u> 나무를 잘랐다.','꾸준한 노력<u>으로서</u> 성공을 이루었다.'],
- '자격·신분은 ‘로서’(반장으로서, 부모로서), 수단·도구는 ‘로써’(대화로써, 톱으로써, 노력으로써)예요.');
-MC('l12','밑줄 친 말이 바르게 쓰인 문장은?',
- '산불이 <u>걷잡을</u> 수 없이 번졌다.',['그는 눈을 <u>지긋이</u> 감았다.','나이가 <u>지그시</u> 든 어른을 뵈었다.','이번 일은 <u>겉잡을</u> 수 없이 커졌다.','그는 <u>한참</u> 때 일을 자랑했다.'],
- '눈을 가만히 감는 모양은 ‘지그시’, 나이가 많은 모양은 ‘지긋이’, 형세를 수습하는 것은 ‘걷잡다’, 가장 활기 있는 때는 ‘한창’이에요.');
-
-/* ── l13 ── */
-MC('l13','표준 발음으로 알맞은 것은?',
- '맑게[말께]',['읽지[일찌]','읽고[익꼬]','맑다[맑다]','넓다[넙따]'],
- 'ㄺ은 ‘ㄱ’ 앞에서 [ㄹ]로 발음해요(읽고[일꼬], 맑게[말께]). 그 밖의 자음 앞에서는 [ㄱ]으로 발음해요(읽지[익찌], 맑다[막따]). 넓다는 [널따]예요.');
-MC('l13','2011년에 복수 표준어로 인정된 짝이 <b>아닌</b> 것은?',
- '설렘 – 설레임',['짜장면 – 자장면','먹거리 – 먹을거리','눈꼬리 – 눈초리','맨날 – 만날'],
- '‘설렘’만 표준어이고 ‘설레임’은 비표준어예요.');
-MC('l14','상황에 맞는 언어 사용으로 적절하지 <b>않은</b> 것은?',
- '누리 소통망이니 어떤 상황에서도 맞춤법을 지키지 않아도 된다.',
- ['친한 친구와의 메신저 대화에서는 줄임말을 쓸 수 있다.','선생님께 보내는 메일에서는 줄임말을 피한다.','공공 기관의 안내문은 규범에 맞게 쉬운 말로 쓴다.','발표 자리에서는 격식에 맞는 표현을 쓴다.'],
- '통신 언어도 상황·대상에 맞게 가려 쓰는 것이 중요하고, 공개된 글은 규범을 지키는 것이 바람직해요.');
-
-/* ── 추가 보강 ── */
-MC('l1','‘우리는오늘도서관에서공부했다’를 총칙 제2항에 맞게 띄어 쓴 것은?',
- '우리는 오늘 도서관에서 공부했다',['우리 는 오늘 도서관 에서 공부했다','우리는 오늘도 서관에서 공부했다','우리는 오늘 도서관에서공부했다','우리는오늘 도서관에서 공부했다'],
- '문장의 각 단어는 띄어 쓰되, 조사(는·에서)는 앞말에 붙여 써요.');
-MC('l3','표기가 <b>모두 바른</b> 것은?',
- '웃어른 · 돗자리 · 핫옷',['윗어른 · 돗자리 · 핫옷','웃어른 · 돋자리 · 핫옷','웃어른 · 돗자리 · 핟옷','윗어른 · 돋자리 · 핟옷'],
- '‘ㄷ’ 소리로 나는 받침을 ㄷ으로 적을 근거가 없으면 ㅅ으로 적어요(웃어른·돗자리·핫옷). 위아래 구분이 없는 말은 ‘웃-’이에요.');
-MC('l12','‘-이에요/-예요’의 표기가 <b>모두 바른</b> 것은?',
- '이것은 의자예요. 저것은 책상이에요.',['이것은 의자에요. 저것은 책상이에요.','이것은 의자예요. 저것은 책상이예요.','이것은 의자에요. 저것은 책상이예요.','이것은 의자예요. 저것은 책상예요.'],
- '받침 없는 체언 뒤에서는 ‘이에요’가 줄어 ‘예요’로 쓸 수 있고(의자예요), 받침 있는 체언 뒤에서는 ‘이에요’를 써요(책상이에요). ‘-에요/-이예요’는 바른 표기가 아니에요.');
-MC('l12','밑줄 친 말의 쓰임이 <b>옳지 않은</b> 것은?',
- '지난번보다 성적이 <u>낳아졌다</u>.',['카드로 요금을 <u>결제</u>했다.','서류에 팀장의 <u>결재</u>를 받았다.','고양이가 새끼를 <u>낳았다</u>.','감기가 빨리 <u>낫기를</u> 바란다.'],
- '더 좋아지는 것은 ‘낫다’이므로 ‘나아졌다’가 바른 표기예요. 결제(대금 정산), 결재(승인), 낳다(출산), 낫다(병이 사라짐)를 구별해요.');
-MC('l12','( )에 ‘왠’이 들어가야 하는 것은?',
- '( )지 마음이 불안하다.',['( ) 일이니?','( )만하면 참아라.','( ) 떡이냐?','( ) 사람이 찾아왔다.'],
- '‘왜인지’가 줄어든 말은 ‘왠지’예요. ‘어찌 된·어떠한’을 뜻하는 관형사는 ‘웬’(웬일, 웬만하면, 웬 떡, 웬 사람)이에요.');
-MC('l12','밑줄 친 말의 쓰임이 <b>바른</b> 것은?',
- '그는 <u>한참</u> 동안 말이 없었다.',['장미가 지금 <u>한참</u> 피어 있다.','나와 동생은 성격이 많이 <u>틀리다</u>.','공사가 <u>한참</u>이라 소음이 심하다.','소문이 <u>겉잡을</u> 수 없이 퍼졌다.'],
- '‘한참’은 꽤 오랜 시간, ‘한창’은 가장 활기 있는 때예요. 서로 같지 않은 것은 ‘다르다’, 형세를 수습하는 것은 ‘걷잡다’예요.');
-
-/* ===== 카드 · 서술형 · 암기 문장 · 한 장 요약 ===== */
-const CARDS = [];
-function C(l, f, b, hint){ CARDS.push({id:'c'+(CARDS.length+1), l, f, b, hint:hint||''}); }
-
-/* l1 */
-C('l1','한글 맞춤법 제1항','표준어를 소리대로 적되, 어법에 맞도록 함을 원칙으로 한다.','소리대로 + 어법에');
-C('l1','한글 맞춤법 제2항','문장의 각 단어는 띄어 씀을 원칙으로 한다.');
-C('l1','‘소리대로 적되’가 뜻하는 표기 방식','표음주의 (소리 나는 대로 적음 → 쓰기 쉽다)');
-C('l1','‘어법에 맞도록’이 뜻하는 표기 방식','표의주의 (형태소의 본 모양을 밝혀 적음 → 뜻 파악이 쉽다)');
-C('l1','‘같다·같은·같이’를 모두 ‘같-’으로 적는 이유','표의주의: 소리는 [갇따·가튼·가치]로 달라도 같은 형태소임을 드러내려고');
-C('l1','조사를 앞말에 붙여 쓰는 까닭','조사는 단어이지만 자립성이 없어 홀로 쓰일 수 없기 때문');
-C('l1','띄어쓰기를 하면 좋은 점','문장의 의미를 이해하기 쉬워진다.');
-C('l1','얽히고설키다의 표기 원리','얽히다 = 본 모양을 밝혀(표의주의) / 설키다 = 밝힐 본 모양이 없어 소리대로(표음주의)');
-/* l2 */
-C('l2','제5항: 된소리로 적는 두 경우','① 두 모음 사이(오빠·어깨) ② ㄴ·ㄹ·ㅁ·ㅇ 받침 뒤(잔뜩·산뜻하다)');
-C('l2','제5항 다만 (ㄱ·ㅂ 받침 뒤 된소리)','같은·비슷한 음절이 겹치지 않으면 된소리로 적지 않는다 (깍두기·법석·국수)');
-C('l2','[깍뚜기] 바른 표기','깍두기');
-C('l2','[싹뚝] 바른 표기','싹둑');
-C('l2','[산뜨타다] 바른 표기','산뜻하다 (ㄴ 받침 뒤 된소리는 적는다)');
-C('l2','제13항','한 단어 안에서 같은·비슷한 음절이 겹쳐 나는 부분은 같은 글자로 적는다 (쓱싹쓱싹, 짭짤하다)');
-C('l2','‘문고리[문꼬리]’가 제5항 대상이 아닌 이유','합성어의 사잇소리 현상으로 된소리가 나는 까닭이 있기 때문');
-C('l2','‘법석’은 [법썩]인데 왜 ‘법썩’으로 안 적나?','ㄱ·ㅂ 받침 뒤 된소리 + 겹치는 음절도 아님 / 음운 변동(된소리되기)은 표기에 반영 안 함');
-/* l3 */
-C('l3','제6항 (구개음화 표기)','ㄷ·ㅌ 받침 뒤 ‘-이(-)·-히-’는 [지·치]로 나도 ㄷ·ㅌ으로 적는다 (굳이, 해돋이, 같이, 걷히다)');
-C('l3','[해도지] 바른 표기','해돋이');
-C('l3','제7항','ㄷ 소리로 나는 받침 중 ㄷ으로 적을 근거가 없으면 ㅅ으로 적는다 (웃어른, 돗자리, 엇셈, 핫옷)');
-C('l3','제8항','‘계·례·몌·폐·혜’의 ㅖ는 ㅔ로 소리 나도 ㅖ로 적는다 (사례, 혜택, 폐품)','다만 게송·게시판·휴게실은 ‘게’');
-C('l3','제9항','‘ㅢ’는 ‘ㅣ’로 소리 나는 경우가 있어도 ‘ㅢ’로 적는다 (무늬, 희망, 띄어쓰기, 닁큼)');
-C('l3','본음대로 ‘게’로 적는 세 낱말','게송, 게시판, 휴게실');
-/* l4 */
-C('l4','두음 법칙이란','한자음 ‘ㄴ·ㄹ’이 단어 첫머리에 오는 것을 꺼리는 현상');
-C('l4','녀·뇨·뉴·니 → ? (첫머리)','여·요·유·이 (여자, 요소, 유대, 익명)');
-C('l4','랴·려·례·료·류·리 → ? (첫머리)','야·여·예·요·유·이 (양심, 역사, 예의, 유행)');
-C('l4','라·래·로·뢰·루·르 → ? (첫머리)','나·내·노·뇌·누·느 (낙원, 내일, 노인)');
-C('l4','렬·률은 언제 열·율?','모음이나 ㄴ 받침 뒤 (나열·비율·분열·선율)');
-C('l4','렬·률은 언제 그대로?','그 밖의 받침 뒤 (행렬·합격률·성공률·능률)');
-C('l4','접두사처럼 쓰이는 한자 + 합성어는?','뒷말이 ㄴ·ㄹ 소리여도 두음 법칙 적용 (역이용, 연이율, 해외여행)');
-C('l4','의존 명사 년·냥·리는?','두음 법칙 적용 안 하고 본음대로 (몇 년, 몇 리, 그럴 리가 없다)');
-C('l4','구름(  )·강수(  ): 양 / 량','구름양(고유어 뒤: 두음 적용) / 강수량(한자어 뒤: 본음)');
-/* l5 */
-C('l5','사이시옷 조건 4가지','① 합성어 ② 고유어 포함 ③ 앞말이 모음으로 끝남 ④ 사잇소리 현상(된소리·ㄴ·ㄴㄴ)','합·고·모·사');
-C('l5','사잇소리 현상 3가지','① 뒷말 첫소리가 된소리 ② ㄴ·ㅁ 앞에서 ㄴ 덧남 ③ 모음 앞에서 ㄴㄴ 덧남');
-C('l5','사이시옷을 쓰는 한자어 6개','곳간, 셋방, 숫자, 찻간, 툇간, 횟수','곳·셋·숫·찻·툇·횟');
-C('l5','‘솜이불’에 사이시옷이 없는 이유','앞말에 받침(ㅁ)이 있어 ‘ㄴ 첨가’가 일어나도 사이시옷을 쓸 자리가 없기 때문');
-C('l5','‘해님’이 ‘햇님’이 아닌 이유','‘-님’은 접미사 → 파생어(합성어 ✗)');
-C('l5','‘개수’가 ‘갯수’가 아닌 이유','한자어끼리의 합성어(6개 예외 아님)');
-C('l5','‘피자집’이 ‘피잣집’이 아닌 이유','외래어는 사이시옷 대상이 아님');
-C('l5','‘위층·위쪽·뒤풀이’ 표기 이유','뒷말이 된소리·거센소리 → 윗- ✗, 위- ○');
-C('l5','‘웃어른·웃돈’ vs ‘윗사람·윗니’','위아래 구분이 없으면 웃-, 있으면 윗-');
-C('l5','[등교낄] 바른 표기','등굣길 (하굣길)');
-C('l5','[순대꾹] 바른 표기','순댓국');
-/* l6 */
-C('l6','제15항','용언의 어간과 어미는 구별하여 적는다 (먹다 → 먹고·먹어)');
-C('l6','제18항','어미가 바뀔 때 어간이나 어미가 원칙에서 벗어나면 벗어나는 대로 적는다');
-C('l6','ㅅ 탈락 활용 예','낫다→나아, 짓다→지어, 잇다→이어, 긋다→그어');
-C('l6','ㅂ → ㅜ 활용 예','가깝다→가까워, 쉽다→쉬워, 괴롭다→괴로워 / 돕다→도와, 곱다→고와');
-C('l6','‘되/돼’ 판별법','‘하/해’를 넣어 본다: 해 → 돼, 하 → 되');
-C('l6','돼 = ?','되어 (됐다 = 되었다)');
-C('l6','뵈어요의 준말','봬요');
-C('l6','‘그렇지 않은’의 준말','그렇잖은 / (만만하지 않다 → 만만찮다)');
-C('l6','ㄱ·ㅂ·ㅅ 뒤 ‘하’의 탈락','‘하’가 통째로 줄어든다: 생각하건대 → 생각건대, 넉넉하지 않다 → 넉넉지 않다');
-C('l6','울림소리 뒤 ‘하’의 탈락','‘ㅏ’만 줄고 거센소리: 간편하게 → 간편케, 다정하다 → 다정타');
-C('l6','종결 어미 ‘-오’ 예','드시오, 이리 오시오 (드시요 ✗)');
-C('l6','본뜻 유지 → 원형 밝힘 / 멀어짐 → 밝히지 않음','넘어지다·들어가다 / 드러나다·사라지다·쓰러지다');
-/* l7 */
-C('l7','제19항','어간 + -이/-음(ㅁ) 명사, -이/-히 부사는 원형을 밝혀 적는다 (길이, 웃음, 만듦)');
-C('l7','제19항 다만 (본뜻에서 멀어진 것)','거름(비료), 고름, 노름(도박), 목거리(목병), 코끼리 → 원형 안 밝힘');
-C('l7','제22항 접미사','-기-, -리-, -이-, -히-, -구-, -우-, -추-, -으키-, -이키-, -애- → 어간을 밝혀 적음 (얽히다, 맞추다)');
-C('l7','제23항: ‘오뚝이’ vs ‘뻐꾸기’','-하다·-거리다가 붙는 어근 + -이 → 밝힘(오뚝이) / 안 붙으면 소리대로(뻐꾸기·개구리·깍두기)');
-C('l7','부사 ‘-이’로 적는 경우','ㅅ 받침 뒤(깨끗이) / ㅂ 불규칙 어간(가까이) / 반복(일일이·번번이) / 부사 뒤(곰곰이·더욱이·일찍이)');
-C('l7','부사 ‘-히’ 예','급히, 꾸준히, 딱히, 특히, 열심히, 정확히, 조용히, 꼼꼼히');
-C('l7','반드시 vs 반듯이','반드시 = 꼭(소리대로) / 반듯이 = 곧고 바르게');
-C('l7','[몇일] 바른 표기와 이유','며칠 (어원이 분명하지 않아 소리대로)');
-C('l7','[덥밥] 바른 표기와 이유','덮밥 (덮-의 뜻이 살아 있어 원형을 밝힘)');
-C('l7','[설레임][바램] 바른 표기','설렘, 바람');
-C('l7','ㄹ 받침 어간 + -ㅁ','삶, 앎, 만듦 (ㄻ)');
-C('l7','ㄹ 받침이 ㄷ으로 소리 나면','ㄷ으로 적음: 사흗날, 삼짇날, 섣달, 숟가락, 이튿날, 반짇고리');
-/* l8 */
-C('l8','제53항: 예사소리로 적는 어미','-(으)ㄹ걸, -(으)ㄹ게, -(으)ㄹ수록, -(으)ㄹ지, -(으)ㄹ지라도, -(으)ㄹ진대 … (할게 ○, 할께 ✗)');
-C('l8','제53항 다만: 된소리로 적는 의문 어미','-(으)ㄹ까?, -(으)ㄹ꼬?, -(스)ㅂ니까?, -(으)리까?, -(으)ㄹ쏘냐?');
-C('l8','제54항 된소리 접미사','-꾼(나무꾼), -깔(빛깔), -때기(귀때기), -꿈치(팔꿈치·뒤꿈치), -쩍다(겸연쩍다)');
-C('l8','제56항 -더라·-던','지난 일을 나타냄(회상): 춥더라, 깊던 물, 살던 집');
-C('l8','제56항 (-)든지','물건이나 일의 내용을 가리지 않음(선택): 가든지 오든지, 배든지 사과든지');
-C('l8','-대 vs -데','-대 = -다고 해(들은 말 전달) / -데 = -더라(직접 겪은 일)');
-C('l8','가리키다 vs 가르치다','방향·대상을 보이다 / 지식·기술을 알려 주다');
-C('l8','맞히다 vs 맞추다','정답을 적중시키다 / 서로 맞게 대어 보다·맞게 하다');
-C('l8','부치다 vs 붙이다','편지·전을 부치다 / 우표·불을 붙이다');
-C('l8','달이다 vs 다리다','약을 달이다 / 옷을 다리다');
-C('l8','졸이다 vs 조리다','마음을 졸이다·찌개를 졸이다 / 생선을 조리다');
-C('l8','식히다 vs 시키다','뜨거운 것을 식히다 / 일을 시키다');
-C('l8','이따가 vs 있다가','조금 뒤에 / 있(다) + 다가');
-/* l9 */
-C('l9','제41항','조사는 그 앞말에 붙여 쓴다.');
-C('l9','제42항','의존 명사는 띄어 쓴다 (아는 것, 할 수, 뜻한 바).');
-C('l9','제43항','단위를 나타내는 명사는 띄어 쓴다 (한 개, 열 살). 다만 순서·숫자와 어울리면 붙여 쓸 수 있다 (제1과, 10개).');
-C('l9','제44항','수를 적을 때는 ‘만(萬)’ 단위로 띄어 쓴다.');
-C('l9','제45항','겸·대·및·등·내지는 띄어 쓴다 (국장 겸 과장).');
-C('l9','제46항','단음절 단어가 연이어 나타날 때는 붙여 쓸 수 있다 (좀 더 큰 것 → 좀더 큰것, 이 말 저 말 → 이말 저말).');
-C('l9','제47항','보조 용언은 띄어 씀이 원칙, 붙여 씀도 허용 (막아 낸다/막아낸다). 앞말에 조사가 붙으면 붙여 쓰지 않음(읽어도 보고).');
-C('l9','제48항','성과 이름은 붙여 쓰고, 호칭어·관직명은 띄어 쓴다 (김양수 씨, 박동식 박사).');
-C('l9','제49·50항','고유 명사·전문 용어는 단어별로 띄어 씀이 원칙이나 붙여 쓸 수도 있다.');
-C('l9','의존 명사의 특징','관형어(꾸며 주는 말)의 꾸밈을 받아야만 쓰인다 (것, 바, 수, 뿐 …)');
-/* l10 */
-C('l10','만: 조사 vs 의존 명사','체언 뒤 한정 = 조사(공연장만) / 시간의 경과 = 의존 명사(삼십 분 만에)');
-C('l10','뿐: 조사 vs 의존 명사','체언·부사 뒤 = 조사(이것뿐) / -ㄹ·-ㄴ 뒤 = 의존 명사(웃을 뿐)');
-C('l10','대로: 조사 vs 의존 명사','체언 뒤 = 조사(법대로) / -ㄴ·-ㄹ 뒤 = 의존 명사(아는 대로)');
-C('l10','만큼: 조사 vs 의존 명사','체언 뒤 = 조사(나만큼) / -ㄴ·-ㄹ 뒤 = 의존 명사(먹을 만큼)');
-C('l10','지: 의존 명사 vs 어미','시간 경과 = 띄움(떠난 지 사흘) / 막연한 의문 = 붙임(갔는지, 올지 말지)');
-C('l10','데: 의존 명사 vs 어미','곳·일·경우 = 띄움(공부하는 데) / 연결 어미 -ㄴ데 = 붙임(좋은데)');
-C('l10','같이: 조사 vs 부사','처럼 = 조사(얼음같이) 붙임 / 함께 = 부사(우리 같이 가자) 띄움');
-C('l10','못하다 vs 못 하다','못하다 = 능력·정도가 모자라다(한 단어) / 못 하다 = 할 수 없다(부정 부사 + 동사)');
-C('l10','안 vs 않-','안 = 아니(부사, 띄움) / 않- = 아니하-(보조 용언 어간)');
-C('l10','‘들’의 띄어쓰기','복수 접미사 -들 = 붙임(학생들) / 열거 의존 명사(사과, 배 들) = 띄움');
-/* l11 */
-C('l11','[어떻해] 바른 표기','어떡해 (= 어떻게 해)');
-C('l11','[되요·안되요]','돼요 · 안 돼요');
-C('l11','[할께][갈껄]','할게 · 갈걸');
-C('l11','[오랫만에]','오랜만에 (← 오래간만)');
-C('l11','[금새]','금세 (← 금시에)');
-C('l11','[왠만하면]','웬만하면');
-C('l11','[희안하다][어의없다]','희한하다 · 어이없다');
-C('l11','[육계장][김치찌게][떡볶기]','육개장 · 김치찌개 · 떡볶이');
-C('l11','[순대국][햇쌀][윗층]','순댓국 · 햅쌀 · 위층');
-C('l11','[성장율][합격율][할인률]','성장률 · 합격률 · 할인율');
-C('l11','[생각컨대][드시요]','생각건대 · 드시오');
-C('l11','[가르켜][치루다][삼가하다]','가르쳐 · 치르다 · 삼가다');
-C('l11','[넓직하다][넓다랗다]','널찍하다 · 널따랗다 (제21항 다만)');
-C('l11','[아니예요]','아니에요 (예요 = 이에요의 준말, 받침 없는 체언 뒤)');
-/* l12 */
-C('l12','로서 vs 로써','자격·신분(학생으로서) / 수단·도구(대화로써)');
-C('l12','웬 vs 왠','웬 = 어떤·어찌 된(웬일) / 왠 = 왜인지(왠지)');
-C('l12','낫다 · 낳다 · 낮다','병이 낫다 / 아이를 낳다 / 높이가 낮다');
-C('l12','결재 vs 결제','상관의 승인(서류 결재) / 대금 정산(카드 결제)');
-C('l12','너머 vs 넘어','공간 저쪽(산 너머) / 넘다의 활용(산을 넘어)');
-C('l12','들르다 vs 들리다','잠깐 머무르다(서점에 들러) / 소리가 들리다');
-C('l12','지그시 vs 지긋이','슬며시 누르는 모양 / 나이가 지긋하다');
-C('l12','걷잡다 vs 겉잡다','걷잡을 수 없다(진정) / 겉잡아 이틀(대충 헤아림)');
-C('l12','한참 vs 한창','꽤 오랜 시간 / 가장 활기 있는 때');
-C('l12','다르다 vs 틀리다','같지 않다 / 옳지 않다');
-C('l12','이에요 vs 예요','받침 있는 체언 뒤 이에요 / 받침 없는 체언 뒤 예요(이에요의 준말)');
-/* l13 */
-C('l13','어문 규범','한글 맞춤법 / 표준어 규정(+표준 발음법) / 국어의 로마자 표기법');
-C('l13','표준어의 기준','교양 있는 사람들이 두루 쓰는 현대 서울말');
-C('l13','복수 표준어 예 (2011)','짜장면·자장면, 먹거리·먹을거리, 눈꼬리·눈초리, 맨날·만날');
-C('l13','ㄴ 첨가 발음 예','솜이불[솜ː니불], 꽃잎[꼰닙], 색연필[생년필], 막일[망닐] (표기에는 반영 ✗)');
-C('l13','겹받침 발음 예','닭[닥], 값[갑], 읊다[읍따], 넓다[널따], 밟다[밥ː따](예외)');
-C('l14','순화어','홈페이지→누리집, 네티즌→누리꾼, 리플→댓글, 다운로드→내려받기, 업로드→올리기');
-C('l14','공공 언어의 태도','규범에 맞게, 쉽고 정확하게 써야 한다. 통신 언어는 상황에 맞게 가려 쓴다.');
-
-/* ===== 암기 문장 모음 ===== */
-const MNEMONICS = [
- ['총칙','소리대로 + 어법에, 단어는 띄어서!'],
- ['제5항','ㄱ·ㅂ 뒤는 안 적는다(깍두기·법석), 겹치면 적는다(쓱싹쓱싹)'],
- ['제6~9항','굳이·해돋이(ㄷ 지킴) / 웃어른(ㅅ) / 게시판·휴게실(게) / 무늬·희망(ㅢ)'],
- ['렬·률','모음·ㄴ 뒤 열·율, 나머지 렬·률'],
- ['사이시옷','합성어 + 고유어 + 모음 끝 + 소리 변화'],
- ['한자어 6개','곳·셋·숫·찻·툇·횟'],
- ['ㄴ 첨가','받침 있으면 ㅅ ✗ (솜이불)'],
- ['되/돼','하/해 넣어 보기'],
- ['안/않','안=아니, 않=아니하'],
- ['제40항','ㄱㅂㅅ 뒤 ‘하’ 통째 탈락(생각건대), 울림소리 뒤 거센소리(다정타)'],
- ['제53항','할게·갈걸 예사소리 / 갈까? 된소리'],
- ['제56항','든지=선택, 던=회상'],
- ['오뚝 vs 뻐꾸','-하다 붙으면 밝힌다 (오뚝이), 안 붙으면 소리대로 (뻐꾸기)'],
- ['띄어쓰기','체언 뒤 → 붙여(조사), -ㄴ·-ㄹ 뒤 → 띄어(의존 명사)'],
- ['단위','한 개·두 켤레는 띄우고, 10개·제1과는 붙여도 OK']
-];
-
-/* ===== 시험 전날 한 장 요약 ===== */
-const SHEET = [
- {t:'📘 맞춤법의 기본 원리', h:`
-  <table><tr><th>항</th><th>핵심</th></tr>
-  <tr><td>제1항</td><td>표준어를 ==소리대로(표음주의)== 적되 ==어법에 맞도록(표의주의)==</td></tr>
-  <tr><td>제2항</td><td>문장의 각 단어는 ==띄어 씀==이 원칙 (조사는 단어지만 자립성이 없어 붙여 씀)</td></tr>
-  <tr><td>제5항</td><td>두 모음 사이·ㄴㄹㅁㅇ 받침 뒤 된소리 ○ (오빠·잔뜩) / ㄱ·ㅂ 받침 뒤 ✗ (깍두기·법석·국수) / 겹치면 ○ (제13항 쓱싹쓱싹)</td></tr>
-  <tr><td>제6항</td><td>ㄷ·ㅌ + 이/히 → 굳이·해돋이·같이·걷히다</td></tr>
-  <tr><td>제7항</td><td>ㄷ 근거 없으면 ㅅ → 웃어른·돗자리·핫옷</td></tr>
-  <tr><td>제8·9항</td><td>사례·혜택·폐품(ㅖ) / 게시판·휴게실(게) / 무늬·희망·띄어쓰기(ㅢ)</td></tr></table>`},
- {t:'🔤 두음 법칙 · 사이시옷', h:`
-  <table><tr><th>구분</th><th>핵심</th></tr>
-  <tr><td>두음 법칙</td><td>녀·뇨·뉴·니 → 여·요·유·이 / 랴·려·례·료·류·리 → 야·여·예·요·유·이 / 라·래·로·뢰·루·르 → 나·내·노·뇌·누·느 (첫머리만)</td></tr>
-  <tr><td>접두사처럼 쓰이는 한자</td><td>뒷말도 두음 법칙 적용: 신여성, 역이용, 연이율</td></tr>
-  <tr><td>렬·률</td><td>모음·ㄴ 받침 뒤 → 열·율 (나열·비율·분열·선율) / 그 밖 → 렬·률 (행렬·합격률·능률)</td></tr>
-  <tr><td>사이시옷 조건</td><td>합성어 + 고유어 포함 + 앞말 모음 끝 + 사잇소리(된소리 / ㄴ / ㄴㄴ)</td></tr>
-  <tr><td>한자어끼리</td><td>곳간·셋방·숫자·찻간·툇간·횟수 6개만</td></tr>
-  <tr><td>사이시옷 ✗</td><td>솜이불(받침) · 개수(한자어끼리) · 해님(파생어) · 피자집(외래어) · 인사말(사잇소리 ✗) · 위층(거센소리·된소리 앞)</td></tr></table>`},
- {t:'🧱 어법에 맞게 적기', h:`
-  <table><tr><th>구분</th><th>핵심</th></tr>
-  <tr><td>제15·18항</td><td>어간·어미 구별 / 불규칙 활용은 벗어나는 대로 (낫다→나아, 돕다→도와, 푸르다→푸르러, 부르다→불러)</td></tr>
-  <tr><td>준말</td><td>되어→돼, 보아→봐, 뵈어→봬, 하여→해, 그렇지 않은→그렇잖은, 만만하지 않다→만만찮다</td></tr>
-  <tr><td>제40항</td><td>울림소리 뒤: 간편케·다정타 / ㄱㅂㅅ 뒤: 생각건대·넉넉지</td></tr>
-  <tr><td>제19·22항</td><td>길이·웃음·만듦 / 얽히다·맞추다·낮추다 (원형 밝힘)</td></tr>
-  <tr><td>제23항</td><td>오뚝이(밝힘) / 개구리·뻐꾸기·깍두기(안 밝힘)</td></tr>
-  <tr><td>제25·51항</td><td>깨끗이·가까이·일일이·곰곰이 / 급히·특히·열심히·정확히 / 갑자기·반드시(소리대로)</td></tr>
-  <tr><td>제27항</td><td>눈곱·덮밥·꽃잎 (밝힘) / 며칠·골탕·부리나케 (안 밝힘) / 사흗날·숟가락·섣달 (ㄷ)</td></tr>
-  <tr><td>제53·54항</td><td>할게·갈걸(예사소리), 갈까?(된소리) / 나무꾼·빛깔·팔꿈치·뒤꿈치</td></tr>
-  <tr><td>제56항</td><td>-더라·-던 = 회상 / (-)든지 = 선택</td></tr>
-  <tr><td>제57항</td><td>가르치다/가리키다, 맞히다/맞추다, 부치다/붙이다, 달이다/다리다, 졸이다/조리다, 식히다/시키다, 안치다/앉히다, 이따가/있다가</td></tr></table>`},
- {t:'✂️ 띄어쓰기', h:`
-  <table><tr><th>구분</th><th>핵심</th></tr>
-  <tr><td>제41~43항</td><td>조사 붙임 / 의존 명사 띄움 / 단위 명사 띄움(숫자와 붙은 표기는 허용)</td></tr>
-  <tr><td>제44~46항</td><td>수는 만 단위로 띄움 / 겸·대·및·등·내지 띄움 / 단음절 연속은 붙임 허용</td></tr>
-  <tr><td>제47항</td><td>보조 용언 띄움이 원칙, 붙임 허용 (앞말에 조사 끼면 붙임 ✗)</td></tr>
-  <tr><td>제48~50항</td><td>성+이름 붙임, 호칭·관직 띄움 / 고유 명사·전문 용어는 붙임 허용</td></tr>
-  <tr><td>만·뿐·대로·만큼</td><td>체언 뒤 = 조사(붙임) / -ㄴ·-ㄹ 뒤 = 의존 명사(띄움)</td></tr>
-  <tr><td>지·데</td><td>시간 경과·곳 = 의존 명사(띄움) / 막연한 의문·-ㄴ데 = 어미(붙임)</td></tr>
-  <tr><td>같이</td><td>처럼 = 조사(붙임) / 함께 = 부사(띄움)</td></tr>
-  <tr><td>못하다 / 못 하다</td><td>실력 부족 = 한 단어 / 할 수 없다 = 못(부사) + 하다</td></tr></table>`},
- {t:'📱 오늘날의 국어생활', h:`
-  <table><tr><th>구분</th><th>핵심</th></tr>
-  <tr><td>생활 속 표기</td><td>덮밥·찌개·육개장·떡볶이·순댓국 / 성장률·할인율 / 어떡해·돼요·봬요·할게 / 며칠·오랜만·금세·웬일·희한하다·어이없다 / 널찍하다·널따랗다</td></tr>
-  <tr><td>구별</td><td>로서(자격)/로써(수단), 결재/결제, 너머/넘어, 들러, 걷잡다, 한창/한참, 다르다/틀리다, 안/않, 웬/왠</td></tr>
-  <tr><td>어문 규범</td><td>한글 맞춤법 · 표준어 규정(표준 발음법) · 국어의 로마자 표기법</td></tr>
-  <tr><td>표준어</td><td>교양 있는 사람들이 두루 쓰는 현대 서울말 / 복수 표준어(짜장면·자장면)</td></tr>
-  <tr><td>태도</td><td>공공 언어는 규범에 맞게 쉽고 정확하게 / 통신 언어는 상황에 맞게 가려 쓰기 / 순화어 누리집·누리꾼·댓글·내려받기</td></tr></table>`}
-];
-
-/* ===== 앱 로직 (로그인 없이 바로 사용 · 기록은 이 기기 브라우저에 저장) ===== */
-const KEY = 'topyeong-kor-1-2-final-v1';
+    function bar(extra){
+      return '<div class="tbar"><div><h1>👩‍🏫 학생 학습 현황</h1><div class="mut">토평고 1-2 기말 · 맞춤법과 국어생활</div></div><div class="sp"></div>'+(extra||'')+
+        '<button class="tb" data-t="refresh">🔄 새로고침</button><button class="tb" data-t="app">📘 학생 화면 보기</button><button class="tb" data-t="pw">🔑</button><button class="tb" data-t="logout">로그아웃</button></div>';
+    }
+    function listView(){
+      const rows = students.map(s=>Object.assign({s}, calc(s.row)));
+      const sorters = {
+        recent: (a,b)=> (b.s.row?new Date(b.s.row.updated_at):0) - (a.s.row?new Date(a.s.row.updated_at):0),
+        name: (a,b)=> a.s.name.localeCompare(b.s.name,'ko'),
+        done: (a,b)=> b.doneN - a.doneN, mast:(a,b)=> b.mast - a.mast, t:(a,b)=> b.t - a.t,
+        acc: (a,b)=> (a.acc==null?2:a.acc) - (b.acc==null?2:b.acc), wrong:(a,b)=> b.wrong - a.wrong
+      };
+      rows.sort(sorters[sortKey]||sorters.recent);
+      const active = rows.filter(r=>r.today>0).length;
+      const th = (k,t)=>'<th data-sort="'+k+'">'+t+(sortKey===k?' ▾':'')+'</th>';
+      return bar()+
+        '<div class="sum"><div><b>'+students.length+'</b><span>가입한 학생</span></div><div><b>'+active+'</b><span>오늘 학습한 학생</span></div><div><b>'+rows.filter(r=>r.s.row).length+'</b><span>기록이 있는 학생</span></div></div>'+
+        '<div class="box" style="margin-top:12px"><h2>학생별 현황 <span class="mut">(줄을 누르면 자세히)</span></h2>'+(err?'<p class="bad">'+esc(err)+'</p>':'')+
+        (loading?'<p class="mut">불러오는 중…</p>':'')+
+        '<div class="tw"><table><thead><tr>'+th('name','이름')+th('recent','최근 학습')+th('done','개념 (/'+nL+')')+th('mast','카드 정복 (/'+nC+')')+th('t','푼 문제')+th('acc','정답률')+th('wrong','오답노트')+'<th>모의고사</th></tr></thead><tbody>'+
+        (rows.length ? rows.map(r=>{
+          const ex = r.exams[r.exams.length-1];
+          return '<tr class="row" data-id="'+esc(r.s.id)+'"><td class="nm">'+esc(r.s.name)+'</td><td>'+(r.s.row?ago(r.s.row.updated_at):'<span class="mut">아직 없음</span>')+'</td><td>'+r.doneN+'</td><td>'+r.mast+'</td><td>'+r.t+'</td>'+
+            '<td><span class="pb"><i style="width:'+(r.acc==null?0:Math.round(r.acc*100))+'%;background:'+col(r.acc)+'"></i></span>'+pct(r.acc)+'</td><td>'+r.wrong+'</td><td>'+(ex?esc(ex.ok+'/'+ex.n):'-')+'</td></tr>';
+        }).join('') : '<tr><td colspan="8" class="mut" style="padding:20px">아직 가입한 학생이 없어요.</td></tr>')+
+        '</tbody></table></div></div>';
+    }
+    function detailView(s){
+      const c = calc(s.row), S = c.S;
+      const qmap = {}; QS.forEach(q=>qmap[q.id]=q); const lmap = {}; LESSONS.forEach(l=>lmap[l.id]=l);
+      const days = Object.keys(S.days||{}).sort().reverse().slice(0,14);
+      const wrongs = (S.wrong||[]).map(id=>qmap[id]).filter(Boolean);
+      return bar('<button class="tb pr" data-t="back">← 목록</button>')+
+        '<div class="box"><h2>'+esc(s.name)+'</h2><div class="mut">가입 '+esc(String(s.created||'').slice(0,10))+' · 최근 학습 '+(s.row?ago(s.row.updated_at):'없음')+' · 시험일 '+esc(S.exam||'미설정')+'</div>'+
+        '<div class="sum" style="margin-top:10px"><div><b>'+c.doneN+'/'+nL+'</b><span>읽은 개념</span></div><div><b>'+c.mast+'/'+nC+'</b><span>정복한 카드</span></div><div><b>'+c.t+'</b><span>푼 문제 (정답 '+c.r+')</span></div><div><b style="color:'+col(c.acc)+'">'+pct(c.acc)+'</b><span>정답률</span></div><div><b>'+c.wrong+'</b><span>오답노트</span></div></div></div>'+
+        '<div class="box"><h2>레슨별 진행</h2>'+LESSONS.map(l=>{ const a = lessonAcc(S, l.id); return '<div class="lr"><span>'+(S.done&&S.done[l.id]?'<span class="ok">✔</span>':'<span class="mut">○</span>')+'</span><span class="t">'+esc(l.icon+' '+l.title)+'</span><span class="pb"><i style="width:'+(a.acc==null?0:Math.round(a.acc*100))+'%;background:'+col(a.acc)+'"></i></span><b style="width:90px;text-align:right">'+(a.t?pct(a.acc)+' ('+a.r+'/'+a.t+')':'-')+'</b></div>'; }).join('')+'</div>'+
+        '<div class="box"><h2>모의고사 결과</h2>'+(c.exams.length?c.exams.slice().reverse().map(e=>'<div class="lr"><span class="t">'+esc(e.d)+'</span><b>'+esc(e.ok+'/'+e.n)+' ('+Math.round(e.ok/e.n*100)+'%)</b></div>').join(''):'<p class="mut">아직 없어요.</p>')+'</div>'+
+        '<div class="box"><h2>최근 14일 학습</h2>'+(days.length?days.map(d=>{ const x = S.days[d]; return '<div class="lr"><span class="t">'+esc(d)+'</span><span class="mut">개념 '+(x.lessons||0)+' · 카드 '+(x.cards||0)+' · 문제 '+(x.qs||0)+' (정답 '+(x.right||0)+')</span></div>'; }).join(''):'<p class="mut">기록이 없어요.</p>')+'</div>'+
+        '<div class="box"><h2>오답노트 ('+wrongs.length+')</h2>'+(wrongs.length?wrongs.map(q=>{ const x = (S.q||{})[q.id]||{}; return '<div class="wr"><span class="tag">'+esc((lmap[q.l]||{}).title||q.l)+'</span> <small>맞춘 '+(x.r||0)+' · 틀린 '+(x.w||0)+'</small><div>'+esc(plain(q.stem))+'</div></div>'; }).join(''):'<p class="mut">없어요.</p>')+'</div>';
+    }
+    function render(){ root.innerHTML = '<div class="wrap">'+(view ? detailView(students.find(x=>x.id===view)||{name:'?',row:null}) : listView())+'</div>'; }
+    async function refresh(){ loading = true; err = ''; render(); try{ students = await load(opt.api); }catch(e){ err = '불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; } loading = false; render(); }
+    root.addEventListener('click', ev=>{
+      const t = ev.target.closest('[data-t]'); const so = ev.target.closest('[data-sort]'); const rw = ev.target.closest('tr.row');
+      if(so){ sortKey = so.dataset.sort; render(); return; }
+      if(rw){ view = rw.dataset.id; render(); root.scrollTop = 0; return; }
+      if(!t) return; const a = t.dataset.t;
+      if(a==='refresh') refresh(); else if(a==='back'){ view = null; render(); }
+      else if(a==='app'){ root.style.display = 'none'; opt.onApp(); }
+      else if(a==='pw') opt.onPw(); else if(a==='logout') opt.onLogout();
+    });
+    refresh();
+    return { open(){ root.style.display = ''; refresh(); } };
+  }
+  return { show };
+})();
+function __bootApp(){
+/* ===== 앱 로직 (로그인 후 실행 · 기록은 계정에 저장) ===== */
+const KEY = AUTH.storageKey('topyeong-kor-1-2-final-v1');
 const $ = (s, e) => (e || document).querySelector(s);
 const $$ = (s, e) => [...(e || document).querySelectorAll(s)];
 const LMAP = Object.fromEntries(LESSONS.map(l => [l.id, l]));
@@ -1344,7 +525,8 @@ const store = {
 };
 function defState(){ return {cards:{}, q:{}, wrong:[], done:{}, days:{}, exam:'', hide:false, essay:{}, exams:[], name:''}; }
 let S; try { S = Object.assign(defState(), JSON.parse(store.get(KEY)||'{}')); } catch(e){ S = defState(); }
-function save(){ try{ store.set(KEY, JSON.stringify(S)); }catch(e){} }
+S.name = AUTH.name();
+function save(){ try{ const j = JSON.stringify(S); store.set(KEY, j); AUTH.queuePush(j); }catch(e){} }
 function day(){ const t=today(); return S.days[t] || (S.days[t]={cards:0,qs:0,right:0,lessons:0}); }
 function streak(){ let n=0, d=today(); if(!S.days[d]||(S.days[d].cards+S.days[d].qs+S.days[d].lessons)===0) d=addDays(d,-1);
   while(S.days[d] && (S.days[d].cards+S.days[d].qs+S.days[d].lessons)>0){ n++; d=addDays(d,-1);} return n; }
@@ -1408,13 +590,12 @@ function home(app){
   const T = totals();
   app.innerHTML = `
   <section class="hero">
-    <div><div class="hello">${S.name?esc(S.name)+' 학생, 반가워요!':'토평고 1학년 2학기 기말고사'}</div><h1>맞춤법·국어생활,<br>틀린 곳 없이 끝내기 ✏️</h1>
+    <div><div class="hello">${esc(S.name||'')}님, 반가워요!</div><h1>맞춤법·국어생활,<br>틀린 곳 없이 끝내기 ✏️</h1>
     <p class="sub">공통국어2(미래엔) 3-2 「한글 맞춤법과 오늘날의 국어생활」 · 교과서·자습서·학습지 내용을 바탕으로 만든 암기 앱이에요.</p></div>
     <div class="dday">${dl===null?`<button class="btn small" data-act="setexam">📅 시험일 설정</button>`:(dl>=0?`<div class="dnum">D-${dl}</div><div class="dsub">시험까지</div>`:`<div class="dnum">끝!</div>`)}${dl!==null?`<button class="link" data-act="setexam">날짜 바꾸기</button>`:''}</div>
   </section>
 
-  ${S.name?'':`<section class="card namecard"><b>👋 이름을 알려 주세요 (선택)</b><p class="muted">내 기록 요약을 선생님께 보낼 때 이름이 함께 들어가요. 이 기기에만 저장돼요.</p>
-   <div class="fxbox"><input id="nameIn" type="text" maxlength="12" placeholder="이름 (예: 홍길동)" autocomplete="off"><button class="btn" data-act="setname">저장</button></div></section>`}
+
 
   <section class="card mission">
     <h2>🎯 오늘의 미션 ${st?`<span class="badge">🔥 ${st}일 연속</span>`:''}</h2>
@@ -1454,7 +635,7 @@ function home(app){
 
   <details class="card tipc"><summary>📲 홈 화면에 추가하면 앱처럼 쓸 수 있어요</summary>
     <p><b>아이폰(Safari)</b>: 공유 버튼 → “홈 화면에 추가”<br><b>안드로이드(Chrome)</b>: 오른쪽 위 ⋮ → “홈 화면에 추가”</p>
-    <p class="muted">공부 기록은 이 기기·이 브라우저에 저장돼요. 기기를 바꿀 때는 “내 기록 → 기록 백업(복사)”을 이용하세요.</p></details>
+    <p class="muted">공부 기록은 내 계정에 저장돼요. 다른 기기에서도 같은 이름과 비밀번호로 로그인하면 이어서 볼 수 있어요.</p></details>
   <p class="foot muted">※ 이 앱은 교과서·자습서·학습지 내용을 바탕으로 정리한 학습 보조 자료예요. 선생님 필기·학교 학습지와 다르면 <b>선생님 필기를 우선</b>하세요.</p>`;
 }
 
@@ -1621,7 +802,7 @@ function stats(app){
   <section class="card"><h2>최근 모의고사</h2>${ex.length?ex.map(e=>`<div class="exrow">${e.d} · ${e.ok}/${e.n} (${Math.round(e.ok/e.n*100)}%)</div>`).join(''):'<p class="muted">아직 없어요. 문제 메뉴에서 “실전 모의고사”를 해 보세요!</p>'}</section>
   <section class="card"><h2>선생님께 보내기</h2><pre class="bo">${esc(resultText())}</pre><button class="btn" data-act="copyres">📤 결과 요약 복사</button></section>
   <section class="card"><h2>설정</h2>
-   <p>이름: <b>${S.name?esc(S.name):'미설정'}</b> <button class="btn small" data-act="rename">변경</button></p>
+   <p>이름: <b>${esc(S.name||'')}</b> <button class="btn small ghost" data-act="logout">로그아웃</button></p>
    <p>시험일: <b>${S.exam||'미설정'}</b> ${dl!==null?`(D-${dl})`:''} <button class="btn small" data-act="setexam">변경</button></p>
    <p class="muted">시험일을 정하면 복습 간격이 시험 전까지 알맞게 짧아져요.</p>
    <button class="btn small ghost" data-act="export">💾 기록 백업(복사)</button> <button class="btn small ghost" data-act="import">📥 기록 불러오기</button> <button class="btn small danger" data-act="reset">🗑️ 전부 초기화</button></section>`;
@@ -1639,8 +820,7 @@ document.addEventListener('click', e=>{
   const m = e.target.closest('mark.kw'); if(m && m.closest('.hide-on')){ m.classList.toggle('show'); return; }
   const t = e.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act;
   if(a==='setexam'){ const v=prompt('시험 날짜를 입력하세요 (예: 2026-12-18)', S.exam||''); if(v!==null){ if(/^\d{4}-\d{2}-\d{2}$/.test(v)){S.exam=v;save();route();} else if(v===''){S.exam='';save();route();} else alert('2026-12-18 처럼 입력해 주세요.'); } }
-  else if(a==='setname'){ const v=($('#nameIn')||{}).value||''; if(v.trim()){ S.name=v.trim().slice(0,12); save(); route(); } }
-  else if(a==='rename'){ const v=prompt('이름을 입력하세요', S.name||''); if(v!==null){ S.name=v.trim().slice(0,12); save(); route(); } }
+  else if(a==='logout'){ AUTH.logout(); }
   else if(a==='done'){ const id=t.dataset.id; S.done[id]=!S.done[id]; if(S.done[id]) day().lessons++; save(); route(); }
   else if(a==='lessonquiz') startQuiz(t.dataset.id);
   else if(a==='lessoncards') startCards(t.dataset.id);
@@ -1670,13 +850,13 @@ document.addEventListener('change', e=>{
 document.addEventListener('input', e=>{ const t=e.target; if(t.dataset.actInput==='essay'){ const st=S.essay[t.dataset.id]||(S.essay[t.dataset.id]={}); st.text=t.value; save(); } });
 document.addEventListener('keydown', e=>{
   const tg=e.target&&e.target.tagName; const typing = tg==='INPUT'||tg==='TEXTAREA';
-  if(typing){ if(e.key==='Enter'){ if(e.target.id==='fxin'){ e.preventDefault(); submitFx(); } else if(e.target.id==='nameIn'){ e.preventDefault(); const b=$('[data-act="setname"]'); b&&b.click(); } } return; }
+  if(typing){ if(e.key==='Enter'){ if(e.target.id==='fxin'){ e.preventDefault(); submitFx(); } } return; }
   if(!session) return;
   if(session.kind==='card'){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); session.flip=!session.flip; route(); } else if(session.flip){ const m={'1':'dont','2':'unsure','3':'know'}[e.key]; if(m){ const b=$('[data-r="'+m+'"]'); b&&b.click(); } } }
   if(session.kind==='quiz'){ if(session.picked===null){ const n=+e.key; if(n>=1&&n<=5){ const b=$$('.ch')[n-1]; b&&b.click(); } } else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); const b=$('[data-act="next"]'); b&&b.click(); } }
 });
 
 route();
-
-
+}
+AUTH.gate(__bootApp);
 </script></body></html>
